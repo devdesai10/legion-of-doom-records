@@ -309,7 +309,7 @@ const ICONS = {
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
 };
 const icon = (k, s = 20) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
-const NAV = [...(current ? [['current', 'This Season', 'chart']] : []), ['champions', 'Champions', 'trophy'], ['standings', 'All-Time', 'list'], ['records', 'Records', 'bolt'], ['streaks', 'Streaks', 'flame'], ['rivalries', 'Head to Head', 'swords'], ['seasons', 'Seasons', 'calendar']];
+const NAV = [...(current ? [['current', 'This Season', 'chart', 'Season']] : []), ['champions', 'Champions', 'trophy', 'Titles'], ['standings', 'All-Time', 'list', 'All-Time'], ['records', 'Records', 'bolt', 'Records'], ['streaks', 'Streaks', 'flame', 'Streaks'], ['rivalries', 'Head to Head', 'swords', 'H2H'], ['seasons', 'Seasons', 'calendar', 'Years']];
 
 // ----- This season: standings + projection -----
 let currentHtml = '';
@@ -362,15 +362,22 @@ const liveHtml = live ? `
   <div class="chips">${live.alive.map(id => `<div class="chip"><b>${esc(tName(live.year, id))}</b><span>${esc(nameOf(tOwner(live.year, id)))}</span></div>`).join('')}</div>
 </div>` : '';
 
-const caseHtml = `<div class="trophy-case">${[...done].reverse().map(r => `
-  <article class="tcard">
-    <img src="${TROPHY}" alt="" loading="lazy">
-    <div class="tyear">${r.year}</div>
-    <div class="tteam">${esc(tName(r.year, r.champ.id))}</div>
-    <div class="towner">${esc(nameOf(tOwner(r.year, r.champ.id)))}</div>
-    <div class="tscore">${f2(r.champ.pts)} – ${f2(r.ru.pts)}</div>
-    <div class="tru">over ${esc(tName(r.year, r.ru.id))}</div>
-  </article>`).join('')}</div>`;
+const caseHtml = `<div class="trophy-case">${titleBoard.map(o => {
+  const wins = done.filter(r => tOwner(r.year, r.champ.id) === o.key).reverse();
+  const did = 'tc-' + o.key;
+  return `<article class="tcard">
+    <button type="button" class="tbtn" aria-expanded="false" aria-controls="${did}">
+      <div class="ttrophies">${wins.map(() => `<img src="${TROPHY}" alt="" loading="lazy">`).join('')}</div>
+      <div class="tcount">${wins.length}</div>
+      <div class="tteam">${esc(o.name)}</div>
+      <div class="towner">${wins.map(r => r.year).join(' · ')}</div>
+      <span class="tmore">Show scores <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+    </button>
+    <div class="tdetail" id="${did}" hidden>${wins.map(r => `
+      <div class="tline"><div class="tyear">${r.year}</div><div class="tinfo"><b>${esc(tName(r.year, r.champ.id))}</b><span>${f2(r.champ.pts)} – ${f2(r.ru.pts)} over ${esc(tName(r.year, r.ru.id))}</span></div></div>`).join('')}
+    </div>
+  </article>`;
+}).join('')}</div>`;
 
 const boardHtml = `<div class="list">${titleBoard.map(o => `
   <div class="list-row"><div><div class="headline">${esc(o.name)}</div><div class="sub">${o.titles.join(' · ')}</div></div>
@@ -468,8 +475,8 @@ ${yearsDesc.map((s, i) => {
 
 // ----- Week-by-week odds chart (SVG line graph) -----
 const LINE_COLORS = ['#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2', '#40c8e0', '#ffd60a', '#ac8e68'];
-function oddsChart(s, hist, key, label) {
-  const W = 1000, H = 340, L = 48, R = 190, T = 16, B = 40;
+function oddsChart(s, hist, key, label, dims = { W: 1000, H: 340, L: 48, R: 190, T: 16, B: 40, mini: false }) {
+  const { W, H, L, R, T, B, mini } = dims;
   const n = hist.length - 1 || 1;
   const x = i => L + (W - L - R) * (i / n);
   const peak = Math.max(...hist.flatMap(h => Object.values(h.out).map(o => o[key])));
@@ -481,31 +488,36 @@ function oddsChart(s, hist, key, label) {
   const color = Object.fromEntries(ids.map((id, i) => [id, LINE_COLORS[i % LINE_COLORS.length]]));
   const wkLabel = h => h.asOf === 0 ? 'Pre' : (h.asOf > s.regWeeks ? 'P' + (h.asOf - s.regWeeks) : 'W' + h.asOf);
   const grid = [0, .25, .5, .75, 1].map(f => f * top).map(p => `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" class="gl"/><text x="${L - 8}" y="${y(p) + 4}" class="ax" text-anchor="end">${Math.round(p * 100)}%</text>`).join('');
-  const step = Math.max(1, Math.ceil(hist.length / 12));
+  const step = Math.max(1, Math.ceil(hist.length / (mini ? 5 : 12)));
   const xt = hist.map((h, i) => (i % step === 0 || i === hist.length - 1) ? `<text x="${x(i)}" y="${H - B + 20}" class="ax" text-anchor="middle">${wkLabel(h)}</text>` : '').join('');
   const poIdx = hist.findIndex(h => h.asOf === s.regWeeks);
-  const poLine = poIdx > 0 ? `<line x1="${x(poIdx)}" x2="${x(poIdx)}" y1="${T}" y2="${H - B}" class="po"/><text x="${x(poIdx) + 6}" y="${T + 12}" class="ax">Regular season ends</text>` : '';
+  const poLine = poIdx > 0 ? `<line x1="${x(poIdx)}" x2="${x(poIdx)}" y1="${T}" y2="${H - B}" class="po"/>${mini ? '' : `<text x="${x(poIdx) + 6}" y="${T + 12}" class="ax">Regular season ends</text>`}` : '';
   // end labels, nudged apart so they don't overlap
   const ends = order.map(id => ({ id, y: y(last[id][key]) }));
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < (mini ? 12 : 15)) ends[i].y = ends[i - 1].y + (mini ? 12 : 15);
   const lines = [...order].reverse().map(id => {
     const pts = hist.map((h, i) => [x(i), y(h.out[id][key])]);
     const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
     const dots = hist.map((h, i) => `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="3.2" fill="${color[id]}"><title>${esc(tName(s.year, id))} · ${wkLabel(h)}: ${Math.round(h.out[id][key] * 100)}%</title></circle>`).join('');
-    return `<g class="series"><path d="${d}" stroke="${color[id]}" class="ln"/>${dots}</g>`;
+    return `<g class="series" data-team="${id}"><path d="${d}" class="hit"/><path d="${d}" stroke="${color[id]}" class="ln"/>${dots}</g>`;
   }).join('');
-  const endLabels = ends.map(e => `<text x="${W - R + 10}" y="${e.y + 4}" class="el" fill="${color[e.id]}">${Math.round(last[e.id][key] * 100)}% <tspan class="eln">${esc(tName(s.year, e.id).length > 20 ? tName(s.year, e.id).slice(0, 19) + '…' : tName(s.year, e.id))}</tspan></text>`).join('');
-  const legend = `<div class="legend">${order.map(id => `<span><i style="background:${color[id]}"></i>${esc(tName(s.year, id))} <b>${Math.round(last[id][key] * 100)}%</b></span>`).join('')}</div>`;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} by week">${grid}${poLine}${xt}${lines}${endLabels}</svg>${legend}`;
+  const endLabels = ends.map(e => `<text x="${W - R + 10}" y="${e.y + 4}" class="el" data-team="${e.id}" fill="${color[e.id]}">${Math.round(last[e.id][key] * 100)}% <tspan class="eln">${esc(tName(s.year, e.id).length > 20 ? tName(s.year, e.id).slice(0, 19) + '…' : tName(s.year, e.id))}</tspan></text>`).join('');
+  const legend = `<div class="legend">${order.map(id => `<span data-team="${id}" tabindex="0" role="button"><i style="background:${color[id]}"></i>${esc(tName(s.year, id))} <b>${Math.round(last[id][key] * 100)}%</b></span>`).join('')}</div>`;
+  return `<div class="chart-wrap"><svg class="chart${mini ? ' mini' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} by week">${grid}${poLine}${xt}${lines}${endLabels}</svg>${legend}</div>`;
+}
+function oddsChartBoth(s, hist, key, label) {
+  const big = oddsChart(s, hist, key, label);
+  const small = oddsChart(s, hist, key, label, { W: 360, H: 250, L: 34, R: 44, T: 10, B: 26, mini: true });
+  return big.replace('</svg>', '</svg>' + small.match(/<svg[\s\S]*<\/svg>/)[0]);
 }
 let chartHtml = '';
 if (current && history.length > 1) {
   chartHtml = `<div class="card chart-card">
   <div class="row-between"><div><div class="rec-title">Odds by Week</div><div class="sub">Each point is the projection as it stood after that week's games. Pre = before Week 1.</div></div>
   ${segmented('odds', [['title', 'Win Title'], ['final', 'Reach Final'], ['playoffs', 'Make Playoffs']])}</div>
-  <div class="pane" data-group="odds" data-pane="title">${oddsChart(current, history, 'title', 'Title odds')}</div>
-  <div class="pane" data-group="odds" data-pane="final" hidden>${oddsChart(current, history, 'final', 'Odds to reach the final')}</div>
-  <div class="pane" data-group="odds" data-pane="playoffs" hidden>${oddsChart(current, history, 'playoffs', 'Playoff odds')}</div>
+  <div class="pane" data-group="odds" data-pane="title">${oddsChartBoth(current, history, 'title', 'Title odds')}</div>
+  <div class="pane" data-group="odds" data-pane="final" hidden>${oddsChartBoth(current, history, 'final', 'Odds to reach the final')}</div>
+  <div class="pane" data-group="odds" data-pane="playoffs" hidden>${oddsChartBoth(current, history, 'playoffs', 'Playoff odds')}</div>
 </div>`;
 }
 
@@ -642,10 +654,68 @@ table.compact td:nth-child(2){white-space:normal;min-width:140px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .legend b{color:var(--label)}
+/* trophy case (by manager) */
+.tbtn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;width:100%;cursor:pointer;border-radius:var(--radius-md);padding:4px 0}
+.tbtn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.ttrophies{display:flex;justify-content:center;align-items:flex-end;gap:2px;height:112px}
+.ttrophies img{height:100%;width:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.14))}
+.ttrophies img+img{margin-left:-14px}
+.tcount{font-size:1.75rem;font-weight:700;color:var(--gold);margin-top:6px;font-variant-numeric:tabular-nums;line-height:1}
+.tmore{display:inline-flex;align-items:center;gap:4px;margin-top:10px;min-height:32px;padding:0 12px;border-radius:999px;background:var(--fill-2);color:var(--accent-text);font-size:.8125rem;font-weight:600}
+.tbtn[aria-expanded="true"] .tmore svg{transform:rotate(180deg)}
+.tdetail{margin-top:12px;text-align:left;border-top:.5px solid var(--separator)}
+.tline{display:flex;gap:12px;align-items:flex-start;padding:10px 2px}
+.tline+.tline{border-top:.5px solid var(--separator)}
+.tline .tyear{margin:0;font-size:1rem;min-width:3.2ch}
+.tinfo b{display:block;font-size:.875rem}.tinfo span{display:block;font-size:.75rem;color:var(--label-2);margin-top:2px}
+.trophy-case{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-items:start}
+/* chart highlight */
+.chart .hit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
+.chart .series,.chart .el,.legend span{transition:opacity .15s,filter .15s}
+.chart.focus .series:not(.on),.chart.focus .el:not(.on){opacity:.4;filter:saturate(.08)}
+.chart .series.on .ln{stroke-width:4.5}
+.chart .series.on circle{opacity:1}
+.chart .el{cursor:pointer}
+.legend span{cursor:pointer;padding:6px 10px;border-radius:999px;min-height:32px}
+.legend span:hover,.legend span.on{background:var(--fill-2)}
+.legend.focus span:not(.on){opacity:.5;filter:saturate(.08)}
+.chart.mini{display:none}
+.chart.mini .ax{font-size:10px}.chart.mini .el{font-size:11px}.chart.mini .eln{display:none}.chart.mini .ln{stroke-width:2.2}.chart.mini .series.on .ln{stroke-width:3.4}.chart.mini circle{r:2.4}.chart.mini .hit{stroke-width:14}
+@media (max-width:600px){.chart:not(.mini){display:none}.chart.mini{display:block}.legend{gap:4px 6px}.legend span{padding:4px 8px;min-height:30px}}
+/* phone banner + add-to-home-screen tip */
+.mbanner{display:none}
+.a2hs[hidden]{display:none}
+.a2hs{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:30;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--radius-lg);background:var(--bg-cell);color:var(--label);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.a2hs img{width:44px;height:44px;border-radius:10px}
+.a2hs b{display:block;font-size:.9375rem}.a2hs span{display:block;font-size:.8125rem;color:var(--label-2)}
+.a2hs svg{vertical-align:-2px;color:var(--accent-text)}
+.a2hs-x{flex-shrink:0;width:44px;height:44px;border:0;border-radius:50%;background:var(--fill-2);color:var(--label);font-size:1rem;cursor:pointer}
+@media (max-width:899px){
+  .mbanner{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:15;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-radius:0;border-width:0 0 .5px 0;box-shadow:none}
+  .mbanner img{height:36px;width:auto}
+  .mb-text{flex:1;min-width:0}.mb-text b{display:block;font-size:1.0625rem}.mb-text span{display:block;font-size:.75rem;color:var(--label-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb-fav{text-align:right;font-size:.75rem}.mb-fav span{display:block;color:var(--label-2)}.mb-fav b{color:var(--accent-text);white-space:nowrap}
+  .largetitle{padding-top:20px}
+  html{scroll-padding-top:70px}
+  .table-wrap{-webkit-overflow-scrolling:touch}
+  .chart:not(.mini) .ax{font-size:22px}.chart:not(.mini) .el{font-size:22px}.chart:not(.mini) .eln{display:none}.chart:not(.mini) .ln{stroke-width:4}
+}
+@media (max-width:600px){
+  .main{padding-left:14px;padding-right:14px}
+  .largetitle h1{font-size:1.875rem}
+  .card{padding:16px}
+  .hero-team{font-size:1.625rem}
+  .chart-card .row-between{flex-direction:column}
+  .trophy-case{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ttrophies{height:84px}
+  .segmented{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .segmented button{flex-shrink:0}
+  .rec-value{font-size:1.875rem}
+}
 /* navigation: glass tab bar (narrow) and sidebar (wide) */
 .glass{background:var(--glass-bg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--glass-border);box-shadow:0 8px 30px rgba(0,0,0,.12)}
 .tabbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:4px;border-radius:30px;width:min(94vw,460px)}
-.tab{flex:1;min-height:48px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:24px;color:var(--label-2);font:500 .625rem/1 var(--font);text-decoration:none}
+.tab{flex:1;min-height:50px;min-width:44px;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:24px;color:var(--label-2);font:500 .625rem/1 var(--font);text-decoration:none}
 .tab[aria-current="true"]{color:var(--accent-text);background:var(--fill-2)}
 .side-brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px}
 .side-brand img{height:38px;width:auto}
@@ -679,21 +749,54 @@ document.querySelectorAll('.segmented button').forEach(b=>b.addEventListener('cl
 const links=[...document.querySelectorAll('[data-nav]')];
 const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.setAttribute('aria-current',l.dataset.nav===e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('.section').forEach(s=>obs.observe(s));
+document.querySelectorAll('.tbtn').forEach(b=>b.addEventListener('click',()=>{
+  const open=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',open);
+  document.getElementById(b.getAttribute('aria-controls')).hidden=!open;
+  b.querySelector('.tmore').firstChild.textContent=open?'Hide scores ':'Show scores ';
+}));
+document.querySelectorAll('.chart-wrap').forEach(w=>{
+  const svgs=[...w.querySelectorAll('svg')]; let sel='';
+  const set=id=>{svgs.forEach(v=>v.classList.toggle('focus',!!id));w.querySelector('.legend').classList.toggle('focus',!!id);
+    w.querySelectorAll('[data-team]').forEach(e=>e.classList.toggle('on',!!id&&e.dataset.team===id));
+    svgs.forEach(v=>{const g=id&&v.querySelector('.series[data-team="'+id+'"]'); if(g)g.parentNode.appendChild(g);});};
+  w.querySelectorAll('[data-team]').forEach(e=>{
+    e.addEventListener('mouseenter',()=>set(e.dataset.team));
+    e.addEventListener('mouseleave',()=>set(sel));
+    e.addEventListener('click',()=>{sel=sel===e.dataset.team?'':e.dataset.team;set(sel);});
+    e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click();}});
+  });
+});
+(()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  const tip=document.querySelector('.a2hs'); let seen=false; try{seen=localStorage.getItem('a2hs')==='1'}catch(e){}
+  if(ios&&!standalone&&!seen)tip.hidden=false;
+  tip.querySelector('.a2hs-x').addEventListener('click',()=>{tip.hidden=true;try{localStorage.setItem('a2hs','1')}catch(e){}});})();
 `;
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(leagueName)} · Record Book</title><link rel="icon" href="${TROPHY}"><style>${CSS}</style></head><body>
+<title>${esc(leagueName)} · Record Book</title><link rel="icon" href="${TROPHY}">
+<link rel="apple-touch-icon" href="assets/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="${esc(leagueName)}"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no"><style>${CSS}</style></head><body>
 <div class="split">
 <nav class="sidebar" aria-label="Sections">
   <div class="side-brand"><img src="${TROPHY}" alt=""><div><b>${esc(leagueName)}</b><span>Record Book</span></div></div>
   ${NAV.map(([id, l, ic], i) => `<a class="sidebar-item" href="#${id}" data-nav="${id}" aria-current="${i === 0}">${icon(ic)}${l}</a>`).join('')}
   <div class="side-foot">Updated weekly after Monday night</div>
 </nav>
+<header class="mbanner glass">
+  <img src="${TROPHY}" alt="">
+  <div class="mb-text"><b>${esc(leagueName)}</b><span>${current && projection ? current.year + ' · Week ' + projection.curWeek + ' · ' + (projection.regDone ? 'Playoffs' : 'Regular Season') : 'Record Book'}</span></div>
+  ${current && projection ? (() => { const f = Object.entries(projection.out).sort((a, b) => b[1].title - a[1].title)[0]; return `<div class="mb-fav"><span>Favorite</span><b>${esc(tName(current.year, +f[0]).split(' ').slice(0, 2).join(' '))} ${Math.round(f[1].title * 100)}%</b></div>`; })() : ''}
+</header>
+<div class="a2hs" hidden role="note"><img src="assets/icon-180.png" alt=""><div><b>Add to Home Screen</b><span>Tap <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> then “Add to Home Screen” to open this like an app.</span></div><button type="button" class="a2hs-x" aria-label="Close">✕</button></div>
 <main class="main">
   <header class="largetitle"><h1>${esc(leagueName)}</h1><p>Record Book · ${YEARS[0]}–${YEARS[YEARS.length - 1]} · ${games.length} games · ${Object.keys(owners).length} managers</p></header>
   ${current ? section('current', current.year + ' Season', 'Standings and title odds, updated every week.', currentHtml) : ''}
   ${section('champions', 'Champions', '', `${heroHtml}<div class="subhead">Trophy Case</div>${caseHtml}
-    <div class="two" style="margin-top:16px"><div><div class="subhead">Honor Roll</div>${honorsHtml}</div><div><div class="subhead">Titles by Manager</div>${boardHtml}</div></div>`)}
+    <div class="subhead">Honor Roll</div>${honorsHtml}`)}
   ${section('standings', 'All-Time Standings', 'Record and points are regular season. Playoff W-L counts winners bracket games.', standingsHtml)}
   ${section('records', 'Records', 'Season records use points per game because the regular season grew from 13 to 14 weeks in 2024.', recordsHtml)}
   ${section('streaks', 'Streaks', '', streaksHtml)}
@@ -703,7 +806,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
   Two-week playoff rounds count as one game; each of their weeks counts on its own in weekly records.<br>
   Trophy image: <a href="https://commons.wikimedia.org/wiki/File:Lombardi_Trophy.png">“Lombardi Trophy”</a> by Teo's89, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</footer>
 </main></div>
-<nav class="tabbar glass" aria-label="Sections">${NAV.filter(n => n[0] !== 'streaks').map(([id, l, ic], i) => `<a class="tab" href="#${id}" data-nav="${id}" aria-current="${i === 0}">${icon(ic, 22)}<span>${l}</span></a>`).join('')}</nav>
+<nav class="tabbar glass" aria-label="Sections">${NAV.filter(n => n[0] !== 'streaks').map(([id, l, ic, sl], i) => `<a class="tab" href="#${id}" data-nav="${id}" aria-current="${i === 0}" aria-label="${l}">${icon(ic, 22)}<span>${sl}</span></a>`).join('')}</nav>
 <script>${JS}</script></body></html>`;
 
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
