@@ -5,6 +5,8 @@ on:
     # Every Tuesday at 12:00 UTC (7 AM EST / 8 AM EDT), after Monday Night Football
     - cron: "0 12 * * 2"
   workflow_dispatch: # lets you run it by hand from the Actions tab
+  push:
+    branches: [main]
 
 permissions:
   contents: write
