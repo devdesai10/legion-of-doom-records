@@ -7,7 +7,7 @@ const YEARS = fs.readdirSync(DATA).filter(f => /^\d{4}\.json$/.test(f)).map(f =>
 
 const OWNER_NAMES = {
   '24D76064': 'Arjun Kotwal',
-  'BE076': 'Hany Kim & Kate H',
+  'BE076': 'Kate H & Hany Kim',
   'B0632': 'Ady Raina',
   'BBB65': 'Jay Ganesh',
   'B87A5': 'Devan Desai',
