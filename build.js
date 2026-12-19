@@ -182,30 +182,36 @@ for (const g of games) {
   }
 }
 
-// ---------- Current-season projection (Monte Carlo) ----------
-// Each team's weekly score is drawn from a normal distribution fitted to its scores this season.
-// Finished games stay as played; a week in progress keeps the points already scored.
-function projectSeason(s, N = 20000) {
+// ---------- Current-season projection (Monte Carlo), re-run as of every week ----------
+// Each team's weekly score is drawn from a normal distribution fitted to its scores up to that week,
+// pulled toward the league average early in the season. Finished games stay as played.
+function projectSeason(s, asOf, N = 20000) {
   const d = s.d, ss = d.settings.scheduleSettings;
   const curWeek = d.status.latestScoringPeriod || d.scoringPeriodId;
-  const periods = ss.matchupPeriods; // matchup period -> scoring weeks
+  const live = asOf >= curWeek; // the newest point uses this week's partial scores
+  const periods = ss.matchupPeriods;
+  const weeksOf = mp => (periods[mp] || [mp]).map(Number).sort((a, b) => a - b);
   const ids = Object.keys(s.teams).map(Number);
+  const prev = seasons.find(x => x.year === s.year - 1);
+  const priorPts = weekly.filter(w => (prev ? w.year === prev.year : w.year === s.year) && isReg(w.tier)).map(w => w.pts);
+  const prior = priorPts.reduce((a, b) => a + b, 0) / (priorPts.length || 1) || 220;
   const model = {};
   for (const id of ids) {
-    const pts = weekly.filter(w => w.year === s.year && w.team === id && isReg(w.tier)).map(w => w.pts);
-    const mu = pts.reduce((a, b) => a + b, 0) / (pts.length || 1);
-    const sd = Math.max(20, Math.sqrt(pts.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, pts.length - 1)));
+    const pts = weekly.filter(w => w.year === s.year && w.team === id && w.week <= asOf && w.week < curWeek).map(w => w.pts);
+    const n = pts.length, mu = (pts.reduce((a, b) => a + b, 0) + 3 * prior) / (n + 3);
+    const m0 = n ? pts.reduce((a, b) => a + b, 0) / n : prior;
+    const sd = n >= 3 ? Math.max(20, Math.sqrt(pts.reduce((a, b) => a + (b - m0) ** 2, 0) / (n - 1))) : 35;
     model[id] = { mu, sd };
   }
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const draw = id => model[id].mu + model[id].sd * gauss();
-  // simulated points for one side of a matchup period
+  const known = m => m.winner && m.winner !== 'UNDECIDED' && weeksOf(m.matchupPeriodId).every(w => w <= asOf);
   const sidePts = (id, mp, side) => {
     let tot = 0;
-    for (const wk of (periods[mp] || [mp]).map(Number).sort((a, b) => a - b)) {
+    for (const wk of weeksOf(mp)) {
       const got = side && side.pointsByScoringPeriod ? side.pointsByScoringPeriod[wk] : undefined;
-      if (wk < curWeek && got !== undefined) tot += got;
-      else if (wk === curWeek && got !== undefined) tot += Math.max(got, draw(id));
+      if (got !== undefined && wk < curWeek && wk <= asOf) tot += got;
+      else if (got !== undefined && wk === curWeek && live) tot += Math.max(got, draw(id));
       else tot += draw(id);
     }
     return tot;
@@ -213,27 +219,27 @@ function projectSeason(s, N = 20000) {
   const sched = d.schedule;
   const findGame = (mp, a, b) => sched.find(m => m.matchupPeriodId === mp && m.home && m.away &&
     ((m.home.teamId === a && m.away.teamId === b) || (m.home.teamId === b && m.away.teamId === a)));
-  const play = (mp, a, b, playoff) => {
+  const play = (mp, a, b) => {
     const m = findGame(mp, a, b);
-    if (m && m.winner && m.winner !== 'UNDECIDED') return { w: m.winner === 'HOME' ? m.home.teamId : m.away.teamId, ap: null };
-    const ha = m ? (m.home.teamId === a ? m.home : m.away) : null, hb = m ? (m.home.teamId === b ? m.home : m.away) : null;
-    let pa = sidePts(a, mp, ha), pb = sidePts(b, mp, hb);
-    if (playoff && m) { if (m.home.teamId === a) pa += 1; else pb += 1; } // league's playoff home bonus
-    return { w: pa >= pb ? a : b, pa, pb };
+    if (m && known(m)) return m.winner === 'HOME' ? m.home.teamId : m.away.teamId;
+    const sa = m ? (m.home.teamId === a ? m.home : m.away) : null, sb = m ? (m.home.teamId === b ? m.home : m.away) : null;
+    let pa = sidePts(a, mp, sa), pb = sidePts(b, mp, sb);
+    if (m) { if (m.home.teamId === a) pa += 1; else pb += 1; } // league's playoff home bonus
+    return pa >= pb ? a : b;
   };
 
-  const regDone = sched.filter(m => isReg(m.playoffTierType)).every(m => m.winner && m.winner !== 'UNDECIDED');
+  const regGames = sched.filter(m => isReg(m.playoffTierType) && m.home && m.away);
+  const regDone = regGames.every(known);
   const poCount = ss.playoffTeamCount;
   const firstPO = s.regWeeks + 1;
   const lastPO = Math.max(...Object.keys(periods).map(Number));
-  const res = Object.fromEntries(ids.map(id => [id, { wins: 0, playoffs: 0, final: 0, title: 0, seedSum: 0 }]));
+  const res = Object.fromEntries(ids.map(id => [id, { wins: 0, playoffs: 0, final: 0, title: 0 }]));
 
   for (let it = 0; it < N; it++) {
-    // 1) regular season
     const W = {}, PF = {};
     for (const id of ids) { W[id] = 0; PF[id] = 0; }
-    for (const m of sched.filter(m => isReg(m.playoffTierType) && m.home && m.away)) {
-      if (m.winner && m.winner !== 'UNDECIDED') {
+    for (const m of regGames) {
+      if (known(m)) {
         PF[m.home.teamId] += m.home.totalPoints; PF[m.away.teamId] += m.away.totalPoints;
         if (m.winner === 'HOME') W[m.home.teamId]++; else if (m.winner === 'AWAY') W[m.away.teamId]++;
       } else {
@@ -241,44 +247,51 @@ function projectSeason(s, N = 20000) {
         PF[m.home.teamId] += hp; PF[m.away.teamId] += ap; W[hp >= ap ? m.home.teamId : m.away.teamId]++;
       }
     }
-    // 2) seeds: ESPN's if the regular season is over, else wins then points
-    let seedOf = {};
-    if (regDone) ids.forEach(id => seedOf[id] = s.teams[id].seed);
-    else [...ids].sort((a, b) => W[b] - W[a] || PF[b] - PF[a]).forEach((id, i) => seedOf[id] = i + 1);
-    for (const id of ids) { res[id].wins += W[id]; res[id].seedSum += seedOf[id]; }
-    // 3) playoffs: use the real bracket where ESPN has set it, otherwise top seed plays lowest
-    let alive = ids.filter(id => seedOf[id] <= poCount);
+    for (const id of ids) res[id].wins += W[id];
+    // Playoff field. Once the regular season is over, use ESPN's real bracket.
+    // Before that, mirror this league's rule: all but one spot by record, the last spot to the most points left.
+    let bracket; // list of [a,b] or [a] (bye) for the first playoff round
     if (regDone) {
-      const r1 = sched.filter(m => m.matchupPeriodId === firstPO && m.playoffTierType === 'WINNERS_BRACKET');
-      if (r1.length) alive = [...new Set(r1.flatMap(m => [m.home && m.home.teamId, m.away && m.away.teamId]).filter(Boolean))];
-    }
-    alive.forEach(id => res[id].playoffs++);
-    for (let mp = firstPO; mp <= lastPO && alive.length > 1; mp++) {
-      const real = sched.filter(m => m.matchupPeriodId === mp && m.playoffTierType === 'WINNERS_BRACKET');
-      let pairs = [], byes = [];
-      if (real.length && real.every(m => alive.includes(m.home.teamId) && (!m.away || alive.includes(m.away.teamId)))) {
-        for (const m of real) m.away ? pairs.push([m.home.teamId, m.away.teamId]) : byes.push(m.home.teamId);
-      } else {
-        const bySeed = [...alive].sort((a, b) => seedOf[a] - seedOf[b]);
-        const nb = bySeed.length > 4 ? bySeed.length - 4 : (bySeed.length === 3 ? 1 : 0);
-        byes = bySeed.slice(0, nb); const rest = bySeed.slice(nb);
-        while (rest.length > 1) pairs.push([rest.shift(), rest.pop()]);
-        byes.push(...rest);
+      bracket = sched.filter(m => m.matchupPeriodId === firstPO && m.playoffTierType === 'WINNERS_BRACKET').map(m => m.away ? [m.home.teamId, m.away.teamId] : [m.home.teamId]);
+    } else {
+      const byRec = [...ids].sort((a, b) => W[b] - W[a] || PF[b] - PF[a]);
+      let field = byRec.slice(0, poCount);
+      if (poCount < ids.length) {
+        const top = byRec.slice(0, poCount - 1);
+        const wild = byRec.slice(poCount - 1).sort((a, b) => PF[b] - PF[a])[0];
+        field = [...top, wild];
       }
-      if (pairs.length === 1 && !byes.length) pairs[0].forEach(id => res[id].final++);
-      alive = [...byes, ...pairs.map(([a, b]) => play(mp, a, b, true).w)];
+      const nb = field.length > 4 ? field.length - 4 : 0;
+      const byes = field.slice(0, nb), rest = field.slice(nb);
+      bracket = byes.map(x => [x]);
+      while (rest.length > 1) bracket.push([rest.shift(), rest.pop()]);
+    }
+    let alive = bracket.flat();
+    alive.forEach(id => res[id].playoffs++);
+    let round = bracket;
+    for (let mp = firstPO; mp <= lastPO && alive.length > 1; mp++) {
+      const games = round.filter(g => g.length === 2);
+      if (games.length === 1 && round.length === 1) games[0].forEach(id => res[id].final++);
+      alive = round.map(g => g.length === 1 ? g[0] : play(mp, g[0], g[1]));
+      // next round: use ESPN's pairing if it exists, else best remaining vs worst remaining (by bracket order)
+      const real = sched.filter(m => m.matchupPeriodId === mp + 1 && m.playoffTierType === 'WINNERS_BRACKET' && m.home && m.away);
+      if (real.length && real.every(m => alive.includes(m.home.teamId) && alive.includes(m.away.teamId))) round = real.map(m => [m.home.teamId, m.away.teamId]);
+      else { const r = [...alive]; round = []; while (r.length > 1) round.push([r.shift(), r.pop()]); if (r.length) round.push([r[0]]); }
     }
     if (alive.length === 1) res[alive[0]].title++;
   }
   const out = {};
-  for (const id of ids) out[id] = {
-    mu: model[id].mu, wins: res[id].wins / N, seed: res[id].seedSum / N,
-    playoffs: res[id].playoffs / N, final: res[id].final / N, title: res[id].title / N,
-  };
-  return { out, regDone, N, curWeek };
+  for (const id of ids) out[id] = { mu: model[id].mu, wins: res[id].wins / N, playoffs: res[id].playoffs / N, final: res[id].final / N, title: res[id].title / N };
+  return { out, regDone, N, curWeek, asOf };
 }
 const current = seasons.find(s => !s.complete);
-const projection = current ? projectSeason(current) : null;
+let projection = null, history = [];
+if (current) {
+  const cw = current.d.status.latestScoringPeriod || current.d.scoringPeriodId;
+  for (let k = 0; k < cw; k++) history.push(projectSeason(current, k, 6000));
+  projection = projectSeason(current, cw, 20000);
+  history.push(projection);
+}
 
 // ---------- HTML (Apple HIG-style: system font, semantic colors, grouped content, sidebar / tab bar) ----------
 const leagueName = (seasons[0].d.settings.name || 'League').trim();
@@ -316,6 +329,7 @@ if (current && projection) {
     <div class="odds-grid">${rows.filter(x => x.p.title > 0 || !projection.regDone).sort((a, b) => b.p.title - a.p.title).map(x => `
       <div class="odds-row"><div><b>${esc(x.t.name)}</b><span>${esc(nameOf(x.t.owner))}</span></div>${bar(x.p.title)}</div>`).join('')}</div>
   </div>
+  %%CHART%%
   <div class="table-wrap" style="margin-top:16px"><table class="compact">
   <thead><tr><th class="num">Seed</th><th>Team</th><th>Manager</th><th class="num">Record</th><th class="num">Points For</th><th class="num">Points Against</th><th class="num">PPG</th>
   ${projection.regDone ? '<th>Status</th>' : '<th class="num">Proj. Wins</th><th>Playoff Odds</th>'}<th>Reach Final</th><th>Win Title</th></tr></thead>
@@ -452,6 +466,51 @@ ${yearsDesc.map((s, i) => {
   <tbody>${rows.map(({ t, r }) => `<tr><td class="num strong">${s.complete ? t.rank : t.seed}${s.complete && t.rank === 1 ? ` <img class="inline-trophy" src="${TROPHY}" alt="Champion">` : ''}</td><td><b>${esc(t.name)}</b></td><td>${esc(nameOf(t.owner))}</td><td class="num">${rec(r)}</td><td class="num">${f2(r.pf)}</td><td class="num">${f2(r.pa)}</td><td class="num">${t.seed}</td></tr>`).join('')}</tbody></table></div></div>`;
 }).join('')}`;
 
+// ----- Week-by-week odds chart (SVG line graph) -----
+const LINE_COLORS = ['#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2', '#40c8e0', '#ffd60a', '#ac8e68'];
+function oddsChart(s, hist, key, label) {
+  const W = 1000, H = 340, L = 48, R = 190, T = 16, B = 40;
+  const n = hist.length - 1 || 1;
+  const x = i => L + (W - L - R) * (i / n);
+  const peak = Math.max(...hist.flatMap(h => Object.values(h.out).map(o => o[key])));
+  const top = Math.min(1, Math.max(0.2, Math.ceil(peak / 0.2 + 0.0001) * 0.2));
+  const y = p => T + (H - T - B) * (1 - p / top);
+  const ids = Object.keys(s.teams).map(Number);
+  const last = hist[hist.length - 1].out;
+  const order = [...ids].sort((a, b) => last[b][key] - last[a][key] || last[b].title - last[a].title);
+  const color = Object.fromEntries(ids.map((id, i) => [id, LINE_COLORS[i % LINE_COLORS.length]]));
+  const wkLabel = h => h.asOf === 0 ? 'Pre' : (h.asOf > s.regWeeks ? 'P' + (h.asOf - s.regWeeks) : 'W' + h.asOf);
+  const grid = [0, .25, .5, .75, 1].map(f => f * top).map(p => `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" class="gl"/><text x="${L - 8}" y="${y(p) + 4}" class="ax" text-anchor="end">${Math.round(p * 100)}%</text>`).join('');
+  const step = Math.max(1, Math.ceil(hist.length / 12));
+  const xt = hist.map((h, i) => (i % step === 0 || i === hist.length - 1) ? `<text x="${x(i)}" y="${H - B + 20}" class="ax" text-anchor="middle">${wkLabel(h)}</text>` : '').join('');
+  const poIdx = hist.findIndex(h => h.asOf === s.regWeeks);
+  const poLine = poIdx > 0 ? `<line x1="${x(poIdx)}" x2="${x(poIdx)}" y1="${T}" y2="${H - B}" class="po"/><text x="${x(poIdx) + 6}" y="${T + 12}" class="ax">Regular season ends</text>` : '';
+  // end labels, nudged apart so they don't overlap
+  const ends = order.map(id => ({ id, y: y(last[id][key]) }));
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  const lines = [...order].reverse().map(id => {
+    const pts = hist.map((h, i) => [x(i), y(h.out[id][key])]);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const dots = hist.map((h, i) => `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="3.2" fill="${color[id]}"><title>${esc(tName(s.year, id))} · ${wkLabel(h)}: ${Math.round(h.out[id][key] * 100)}%</title></circle>`).join('');
+    return `<g class="series"><path d="${d}" stroke="${color[id]}" class="ln"/>${dots}</g>`;
+  }).join('');
+  const endLabels = ends.map(e => `<text x="${W - R + 10}" y="${e.y + 4}" class="el" fill="${color[e.id]}">${Math.round(last[e.id][key] * 100)}% <tspan class="eln">${esc(tName(s.year, e.id).length > 20 ? tName(s.year, e.id).slice(0, 19) + '…' : tName(s.year, e.id))}</tspan></text>`).join('');
+  const legend = `<div class="legend">${order.map(id => `<span><i style="background:${color[id]}"></i>${esc(tName(s.year, id))} <b>${Math.round(last[id][key] * 100)}%</b></span>`).join('')}</div>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} by week">${grid}${poLine}${xt}${lines}${endLabels}</svg>${legend}`;
+}
+let chartHtml = '';
+if (current && history.length > 1) {
+  chartHtml = `<div class="card chart-card">
+  <div class="row-between"><div><div class="rec-title">Odds by Week</div><div class="sub">Each point is the projection as it stood after that week's games. Pre = before Week 1.</div></div>
+  ${segmented('odds', [['title', 'Win Title'], ['final', 'Reach Final'], ['playoffs', 'Make Playoffs']])}</div>
+  <div class="pane" data-group="odds" data-pane="title">${oddsChart(current, history, 'title', 'Title odds')}</div>
+  <div class="pane" data-group="odds" data-pane="final" hidden>${oddsChart(current, history, 'final', 'Odds to reach the final')}</div>
+  <div class="pane" data-group="odds" data-pane="playoffs" hidden>${oddsChart(current, history, 'playoffs', 'Playoff odds')}</div>
+</div>`;
+}
+
+currentHtml = currentHtml.replace('%%CHART%%', chartHtml);
+
 const section = (id, title, sub, body) => `<section id="${id}" class="section"><h2 class="title2">${title}</h2>${sub ? `<p class="section-sub">${sub}</p>` : ''}${body}</section>`;
 
 const CSS = `
@@ -538,8 +597,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 /* record cards */
 .rec-title{font-size:.8125rem;font-weight:600;color:var(--label-2);text-transform:uppercase;letter-spacing:.03em}
 .rec .sub:first-of-type{margin-top:0}
-.rec-top{display:flex;align-items:center;gap:16px;margin:14px 0 10px;padding-bottom:14px;border-bottom:.5px solid var(--separator)}
-.rec-value{font-size:2.125rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--accent-text);min-width:3.2ch}
+.rec-top{display:block;margin:12px 0 10px;padding-bottom:14px;border-bottom:.5px solid var(--separator)}
+.rec-value{font-size:2.125rem;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--accent-text);margin-bottom:6px}
 .rec-list{margin:0;padding:0 0 0 1.6em;color:var(--label-2);font-size:.8125rem}
 .rec-list li{padding:6px 0}
 .rec-list li+li{border-top:.5px solid var(--separator)}
@@ -567,7 +626,23 @@ table.compact th,table.compact td{padding:10px 9px}
 table.compact td:nth-child(2){white-space:normal;min-width:140px}
 .odds-track{flex:1;height:8px;border-radius:999px;background:var(--fill-2);overflow:hidden}
 .odds-fill{height:100%;border-radius:999px;background:var(--accent);transition:width .4s var(--ease)}
-.odds span{font-variant-numeric:tabular-nums;font-weight:600;font-size:.875rem;min-width:3.4ch;text-align:right;color:var(--label)}/* navigation: glass tab bar (narrow) and sidebar (wide) */
+.odds span{font-variant-numeric:tabular-nums;font-weight:600;font-size:.875rem;min-width:3.4ch;text-align:right;color:var(--label)}.chart-card{margin-top:16px}
+.chart-card .segmented{margin:0}
+.chart{width:100%;height:auto;margin-top:14px;overflow:visible}
+.chart .gl{stroke:var(--separator);stroke-width:1}
+.chart .po{stroke:var(--label-3);stroke-dasharray:4 4}
+.chart .ax{fill:var(--label-2);font-size:12px;font-family:var(--font)}
+.chart .ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .series circle{opacity:0;transition:opacity .15s}
+.chart .series:hover circle{opacity:1}
+.chart .series:hover .ln{stroke-width:4}
+.chart .el{font-size:13px;font-weight:700;font-family:var(--font)}
+.chart .eln{fill:var(--label-2);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:.8125rem;color:var(--label-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend b{color:var(--label)}
+/* navigation: glass tab bar (narrow) and sidebar (wide) */
 .glass{background:var(--glass-bg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--glass-border);box-shadow:0 8px 30px rgba(0,0,0,.12)}
 .tabbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:4px;border-radius:30px;width:min(94vw,460px)}
 .tab{flex:1;min-height:48px;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:24px;color:var(--label-2);font:500 .625rem/1 var(--font);text-decoration:none}
