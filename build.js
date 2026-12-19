@@ -459,7 +459,7 @@ const h2hHtml = `<div class="table-wrap"><table class="h2h">
   const sym = r.w > r.l ? '▲' : r.w < r.l ? '▼' : '';
   return `<td class="num ${cls}">${r.w}-${r.l} <span class="sym" aria-hidden="true">${sym}</span></td>`;
 }).join('')}</tr>`).join('')}</tbody></table></div>
-<p class="footnote">Row manager's record against the column manager, playoffs included. ▲ leads the series, ▼ trails.</p>`;
+<p class="footnote">Row manager's record against the column manager, playoffs included. ▲ leads the series, ▼ trails. Tap any column header in a table to sort it.</p>`;
 
 // ----- Seasons -----
 const yearsDesc = [...seasons].reverse();
@@ -660,6 +660,12 @@ table.compact td:nth-child(2){white-space:normal;min-width:140px}
 .banner-link div{flex:1}.banner-link b{display:block}.banner-link span{display:block;font-size:.8125rem;color:var(--label-2)}
 .banner-link>svg:last-child{color:var(--label-3)}
 .banner-link:hover{background:var(--fill-2)}
+th.sortable{cursor:pointer;user-select:none;-webkit-user-select:none}
+th.sortable:hover{color:var(--label)}
+th.sortable::after{content:"↕";margin-left:4px;font-size:.9em;opacity:.35}
+th.sortable[aria-sort="ascending"]::after{content:"▲";opacity:1;color:var(--accent-text)}
+th.sortable[aria-sort="descending"]::after{content:"▼";opacity:1;color:var(--accent-text)}
+th.sortable[aria-sort="ascending"],th.sortable[aria-sort="descending"]{color:var(--label)}
 /* trophy case (by manager) */
 .tbtn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;width:100%;cursor:pointer;border-radius:var(--radius-md);padding:4px 0}
 .tbtn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
@@ -755,6 +761,23 @@ document.querySelectorAll('.segmented button').forEach(b=>b.addEventListener('cl
 const links=[...document.querySelectorAll('[data-nav]')];
 const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.setAttribute('aria-current',l.dataset.nav===e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('.section').forEach(s=>obs.observe(s));
+(()=>{
+  const val=td=>{if(!td)return null;if(td.dataset.sort!==undefined)return +td.dataset.sort;const t=td.textContent.replace(/[▲▼]/g,'').trim();
+    if(!t||t==='—')return null;let m=t.match(/^([0-9]+)-([0-9]+)(?:-([0-9]+))?/);if(m&&!/^[0-9]{4}$/.test(t)){const w=+m[1],l=+m[2],x=+(m[3]||0);return (w+x/2)/Math.max(1,w+l+x)+w/1e7;}
+    m=t.match(/^[<>]?(-?[0-9][0-9,]*\.?[0-9]*)/);if(m)return parseFloat(m[1].replace(/,/g,''));return t.toLowerCase();};
+  document.querySelectorAll('.main table').forEach(tb=>{
+    if(!tb.tHead||!tb.tBodies[0])return;
+    [...tb.tHead.rows[0].cells].forEach((th,i)=>{
+      th.classList.add('sortable');th.tabIndex=0;th.setAttribute('role','button');th.setAttribute('aria-sort','none');th.title='Sort by '+th.textContent.trim();
+      const go=()=>{const rows=[...tb.tBodies[0].rows];const sample=rows.map(r=>val(r.cells[i])).find(v=>v!==null);const num=typeof sample==='number';
+        const cur=th.getAttribute('aria-sort');const dir=cur==='none'?(num?'descending':'ascending'):(cur==='descending'?'ascending':'descending');
+        [...tb.tHead.rows[0].cells].forEach(c=>c.setAttribute('aria-sort','none'));th.setAttribute('aria-sort',dir);const s=dir==='ascending'?1:-1;
+        rows.sort((a,b)=>{const x=val(a.cells[i]),y=val(b.cells[i]);if(x===null&&y===null)return 0;if(x===null)return 1;if(y===null)return -1;
+          if(typeof x==='number'&&typeof y==='number')return (x-y)*s;return String(x).localeCompare(String(y))*s;}).forEach(r=>tb.tBodies[0].appendChild(r));};
+      th.addEventListener('click',go);th.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();go();}});
+    });
+  });
+})();
 document.querySelectorAll('.tbtn').forEach(b=>b.addEventListener('click',()=>{
   const open=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',open);
   document.getElementById(b.getAttribute('aria-controls')).hidden=!open;
