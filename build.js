@@ -760,11 +760,14 @@ document.querySelectorAll('.chart-wrap').forEach(w=>{
     w.querySelectorAll('[data-team]').forEach(e=>e.classList.toggle('on',!!id&&e.dataset.team===id));
     svgs.forEach(v=>{const g=id&&v.querySelector('.series[data-team="'+id+'"]'); if(g)g.parentNode.appendChild(g);});};
   w.querySelectorAll('[data-team]').forEach(e=>{
-    e.addEventListener('mouseenter',()=>set(e.dataset.team));
-    e.addEventListener('mouseleave',()=>set(sel));
-    e.addEventListener('click',()=>{sel=sel===e.dataset.team?'':e.dataset.team;set(sel);});
+    let touch=false;
+    e.addEventListener('pointerdown',p=>{touch=p.pointerType!=='mouse';});
+    e.addEventListener('mouseenter',()=>{if(!touch)set(e.dataset.team);});
+    e.addEventListener('mouseleave',()=>{if(!touch)set('');});
+    e.addEventListener('click',()=>{if(touch){sel=sel===e.dataset.team?'':e.dataset.team;set(sel);}touch=false;});
     e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click();}});
   });
+  w.addEventListener('mouseleave',()=>{if(!sel)set('');});
 });
 (()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
