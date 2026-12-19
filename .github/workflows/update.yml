@@ -7,25 +7,24 @@ on:
   workflow_dispatch: # lets you run it by hand from the Actions tab
   push:
     branches: [main]
+    paths-ignore: ["index.html", "data/**"]
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: record-book
   cancel-in-progress: true
 
 jobs:
-  build:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Download latest league data from ESPN
         env:
@@ -34,29 +33,14 @@ jobs:
         run: node fetch.js
 
       - name: Build the record book
-        run: |
-          node build.js
-          mkdir -p _site
-          cp index.html _site/index.html
+        run: node build.js
 
-      - name: Save new data to the repo
+      # GitHub Pages ("Deploy from a branch", main / root) serves index.html from the repo
+      - name: Publish
         run: |
+          touch .nojekyll
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet || git commit -m "Weekly data update"
+          git add data index.html .nojekyll
+          git diff --cached --quiet || git commit -m "Weekly record book update"
           git push
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
