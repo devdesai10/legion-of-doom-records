@@ -1,0 +1,417 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Legion of Doom · Championship Banners</title><link rel="icon" href="assets/lombardi.png"><link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--bg-grouped:#f2f2f7;--bg-cell:#fff;--label:#000;--label-2:rgba(60,60,67,.73);--label-3:rgba(60,60,67,.3);--separator:rgba(60,60,67,.29);
+--fill:rgba(120,120,128,.2);--fill-2:rgba(120,120,128,.12);--segment-selected:#fff;--segment-track:rgba(118,118,128,.12);
+--accent:#007aff;--accent-text:#0062ce;--green-text:#1a7f37;--red-text:#c4281c;--gold:#a2790d;--gold-fill:rgba(212,160,23,.16);--live:#c4281c;
+--glass-bg:rgba(255,255,255,.62);--glass-border:rgba(255,255,255,.6);--hero-a:#fbf6e9;--hero-b:#ffffff;
+--radius-sm:10px;--radius-md:14px;--radius-lg:22px;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.32,.72,0,1)}
+@media (prefers-color-scheme:dark){:root{
+--bg:#000;--bg-grouped:#000;--bg-cell:#1c1c1e;--label:#fff;--label-2:rgba(235,235,245,.6);--label-3:rgba(235,235,245,.3);--separator:rgba(84,84,88,.6);
+--fill:rgba(120,120,128,.36);--fill-2:rgba(120,120,128,.24);--segment-selected:#636366;--segment-track:rgba(118,118,128,.24);
+--accent:#0a84ff;--accent-text:#3f9eff;--green-text:#30d158;--red-text:#ff6961;--gold:#f2c94c;--gold-fill:rgba(242,201,76,.16);--live:#ff453a;
+--glass-bg:rgba(30,30,32,.62);--glass-border:rgba(255,255,255,.12);--hero-a:#2a2414;--hero-b:#1c1c1e}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font-family:var(--font);font-size:1.0625rem;line-height:1.35;color:var(--label);background:var(--bg-grouped);-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+.split{display:block}
+.sidebar{display:none}
+.main{width:100%;min-width:0;padding:0 clamp(16px,4vw,40px) 120px;max-width:1240px;margin:0 auto}
+.largetitle{padding:44px 0 8px}
+.largetitle h1{font-size:2.125rem;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:0}
+.largetitle p{margin:6px 0 0;color:var(--label-2);font-size:.9375rem}
+.section{padding-top:36px;min-width:0}
+.title2{font-size:1.375rem;font-weight:700;letter-spacing:-.015em;margin:0 0 4px}
+.title3{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+.section-sub,.footnote{color:var(--label-2);font-size:.8125rem;margin:0 0 14px}
+.footnote{margin-top:10px}
+.headline{font-weight:600;font-size:1.0625rem}
+.sub{color:var(--label-2);font-size:.8125rem;margin-top:2px}
+.muted{color:var(--label-2)}.small{font-size:.8125rem}.strong{font-weight:600}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+.eyebrow.accent{color:var(--live)}
+.card{background:var(--bg-cell);border-radius:var(--radius-lg);padding:18px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.row-between{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.badge{display:inline-block;font-size:.6875rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--fill-2);color:var(--label);vertical-align:middle;letter-spacing:.02em}
+.badge.live{background:var(--live);color:#fff}
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:28px 32px;border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--hero-a),var(--hero-b))}
+.hero-trophy{height:220px;width:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.18))}
+.hero-team{font-size:2rem;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
+.hero-owner{color:var(--label-2);font-size:1.0625rem}
+.hero-score{display:flex;gap:10px;align-items:baseline;margin:16px 0 4px;font-size:1.75rem;font-weight:600;font-variant-numeric:tabular-nums}
+.hero-score .dash{color:var(--label-3)}
+.live-card{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--fill-2);border-radius:var(--radius-md);padding:8px 12px;display:flex;flex-direction:column;font-size:.9375rem}
+.chip span{color:var(--label-2);font-size:.75rem}
+/* trophy case */
+.subhead{font-size:.8125rem;font-weight:600;color:var(--label-2);text-transform:uppercase;letter-spacing:.03em;margin:28px 0 10px 4px}
+.trophy-case{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.tcard{background:var(--bg-cell);border-radius:var(--radius-lg);padding:18px 14px 16px;text-align:center;transition:transform .2s var(--ease)}
+.tcard:hover{transform:translateY(-2px)}
+.tcard img{height:112px;width:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.14))}
+.tyear{font-size:1.25rem;font-weight:700;margin-top:8px;color:var(--gold)}
+.tteam{font-weight:600;margin-top:2px;font-size:.9375rem}
+.towner,.tru{color:var(--label-2);font-size:.75rem}
+.tscore{font-variant-numeric:tabular-nums;font-size:.8125rem;margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+/* grouped list */
+.list{background:var(--bg-cell);border-radius:var(--radius-lg);overflow:hidden}
+.list-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:12px 20px}
+.list-row+.list-row::before{content:"";position:absolute;top:0;left:20px;right:0;height:.5px;background:var(--separator)}
+.mini-trophies{display:flex;align-items:center;gap:2px}
+.mini-trophies img{height:30px;width:auto}
+.mini-trophies .count{font-weight:700;font-size:1.25rem;margin-left:8px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:1ch}
+/* tables */
+.table-wrap{background:var(--bg-cell);border-radius:var(--radius-lg);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.9375rem}
+th,td{padding:11px 14px;text-align:left;vertical-align:middle;white-space:nowrap}
+th{font-size:.75rem;font-weight:600;color:var(--label-2);text-transform:uppercase;letter-spacing:.03em;border-bottom:.5px solid var(--separator);position:sticky;top:0;background:var(--bg-cell)}
+tbody tr+tr td{border-top:.5px solid var(--separator)}
+tbody tr:hover td{background:var(--fill-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.cell-team{display:flex;align-items:center;gap:10px}
+.cell-team span{display:block;color:var(--label-2);font-size:.75rem}
+.inline-trophy{height:26px;width:auto;vertical-align:middle}
+.gold-pill{display:inline-block;min-width:24px;padding:2px 8px;border-radius:999px;background:var(--gold-fill);color:var(--gold);font-weight:700;text-align:center}
+.h2h td.lead{color:var(--green-text);font-weight:600}.h2h td.trail{color:var(--red-text)}
+.sym{font-size:.7em}
+/* record cards */
+.rec-title{font-size:.8125rem;font-weight:600;color:var(--label-2);text-transform:uppercase;letter-spacing:.03em}
+.rec .sub:first-of-type{margin-top:0}
+.rec-top{display:block;margin:12px 0 10px;padding-bottom:14px;border-bottom:.5px solid var(--separator)}
+.rec-value{font-size:2.125rem;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--accent-text);margin-bottom:6px}
+.rec-list{margin:0;padding:0 0 0 1.6em;color:var(--label-2);font-size:.8125rem}
+.rec-list li{padding:6px 0}
+.rec-list li+li{border-top:.5px solid var(--separator)}
+.rec-list li{display:list-item}
+.rec-list li>span{vertical-align:top}
+.rl-who{display:inline-flex;flex-direction:column;width:calc(100% - 70px)}
+.rl-who b{color:var(--label);font-weight:500;font-size:.9375rem}
+.rl-val{display:inline-block;width:66px;text-align:right;color:var(--label);font-weight:600;font-variant-numeric:tabular-nums;font-size:.9375rem}
+.vs{color:var(--label-2);font-weight:400}
+.season-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.season-head img{height:64px;width:auto}
+/* segmented control */
+.segmented{display:inline-flex;flex-wrap:wrap;padding:2px;border-radius:9px;background:var(--segment-track);gap:2px;margin-bottom:16px}
+.segmented button{position:relative;min-height:32px;min-width:56px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--label);font:500 .9375rem/1 var(--font);cursor:pointer}
+.segmented button::before{content:"";position:absolute;inset:-6px -2px}
+.segmented button[aria-pressed="true"]{background:var(--segment-selected);box-shadow:0 1px 2px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.06)}
+.pane[hidden]{display:none}
+.badge.ok{background:rgba(52,199,89,.18);color:var(--green-text)}
+.proj-hero .title3{margin:6px 0 14px}
+.odds-grid{display:grid;gap:10px}
+.odds-row{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:14px;align-items:center}
+.odds-row span{display:block;color:var(--label-2);font-size:.75rem}
+.odds{display:flex;align-items:center;gap:8px;min-width:110px}
+table.compact th,table.compact td{padding:10px 9px}
+table.compact td:nth-child(2){white-space:normal;min-width:140px}
+.odds-track{flex:1;height:8px;border-radius:999px;background:var(--fill-2);overflow:hidden}
+.odds-fill{height:100%;border-radius:999px;background:var(--accent);transition:width .4s var(--ease)}
+.odds span{font-variant-numeric:tabular-nums;font-weight:600;font-size:.875rem;min-width:3.4ch;text-align:right;color:var(--label)}.chart-card{margin-top:16px}
+.chart-card .segmented{margin:0}
+.chart{width:100%;height:auto;margin-top:14px;overflow:visible}
+.chart .gl{stroke:var(--separator);stroke-width:1}
+.chart .po{stroke:var(--label-3);stroke-dasharray:4 4}
+.chart .ax{fill:var(--label-2);font-size:12px;font-family:var(--font)}
+.chart .ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .series circle{opacity:0;transition:opacity .15s}
+.chart .series:hover circle{opacity:1}
+.chart .series:hover .ln{stroke-width:4}
+.chart .el{font-size:13px;font-weight:700;font-family:var(--font)}
+.chart .eln{fill:var(--label-2);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:.8125rem;color:var(--label-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend b{color:var(--label)}
+.banner-link{display:flex;align-items:center;gap:14px;margin-top:16px;min-height:56px;padding:12px 18px;border-radius:var(--radius-lg);background:var(--bg-cell);color:var(--label);text-decoration:none}
+.banner-link .ico{color:var(--gold)}
+.banner-link div{flex:1}.banner-link b{display:block}.banner-link span{display:block;font-size:.8125rem;color:var(--label-2)}
+.banner-link>svg:last-child{color:var(--label-3)}
+.banner-link:hover{background:var(--fill-2)}
+/* trophy case (by manager) */
+.tbtn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;width:100%;cursor:pointer;border-radius:var(--radius-md);padding:4px 0}
+.tbtn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.ttrophies{display:flex;justify-content:center;align-items:flex-end;gap:2px;height:112px}
+.ttrophies img{height:100%;width:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.14))}
+.ttrophies img+img{margin-left:-14px}
+.tcount{font-size:1.75rem;font-weight:700;color:var(--gold);margin-top:6px;font-variant-numeric:tabular-nums;line-height:1}
+.tmore{display:inline-flex;align-items:center;gap:4px;margin-top:10px;min-height:32px;padding:0 12px;border-radius:999px;background:var(--fill-2);color:var(--accent-text);font-size:.8125rem;font-weight:600}
+.tbtn[aria-expanded="true"] .tmore svg{transform:rotate(180deg)}
+.tdetail{margin-top:12px;text-align:left;border-top:.5px solid var(--separator)}
+.tline{display:flex;gap:12px;align-items:flex-start;padding:10px 2px}
+.tline+.tline{border-top:.5px solid var(--separator)}
+.tline .tyear{margin:0;font-size:1rem;min-width:3.2ch}
+.tinfo b{display:block;font-size:.875rem}.tinfo span{display:block;font-size:.75rem;color:var(--label-2);margin-top:2px}
+.trophy-case{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-items:start}
+/* chart highlight */
+.chart .hit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
+.chart .series,.chart .el,.legend span{transition:opacity .15s,filter .15s}
+.chart.focus .series:not(.on),.chart.focus .el:not(.on){opacity:.4;filter:saturate(.08)}
+.chart .series.on .ln{stroke-width:4.5}
+.chart .series.on circle{opacity:1}
+.chart .el{cursor:pointer}
+.legend span{cursor:pointer;padding:6px 10px;border-radius:999px;min-height:32px}
+.legend span:hover,.legend span.on{background:var(--fill-2)}
+.legend.focus span:not(.on){opacity:.5;filter:saturate(.08)}
+.chart.mini{display:none}
+.chart.mini .ax{font-size:10px}.chart.mini .el{font-size:11px}.chart.mini .eln{display:none}.chart.mini .ln{stroke-width:2.2}.chart.mini .series.on .ln{stroke-width:3.4}.chart.mini circle{r:2.4}.chart.mini .hit{stroke-width:14}
+@media (max-width:600px){.chart:not(.mini){display:none}.chart.mini{display:block}.legend{gap:4px 6px}.legend span{padding:4px 8px;min-height:30px}}
+/* phone banner + add-to-home-screen tip */
+.mbanner{display:none}
+.a2hs[hidden]{display:none}
+.a2hs{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:30;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--radius-lg);background:var(--bg-cell);color:var(--label);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.a2hs img{width:44px;height:44px;border-radius:10px}
+.a2hs b{display:block;font-size:.9375rem}.a2hs span{display:block;font-size:.8125rem;color:var(--label-2)}
+.a2hs svg{vertical-align:-2px;color:var(--accent-text)}
+.a2hs-x{flex-shrink:0;width:44px;height:44px;border:0;border-radius:50%;background:var(--fill-2);color:var(--label);font-size:1rem;cursor:pointer}
+@media (max-width:899px){
+  .mbanner{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:15;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-radius:0;border-width:0 0 .5px 0;box-shadow:none}
+  .mbanner img{height:36px;width:auto}
+  .mb-text{flex:1;min-width:0}.mb-text b{display:block;font-size:1.0625rem}.mb-text span{display:block;font-size:.75rem;color:var(--label-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb-fav{text-align:right;font-size:.75rem}.mb-fav span{display:block;color:var(--label-2)}.mb-fav b{color:var(--accent-text);white-space:nowrap}
+  .largetitle{padding-top:20px}
+  html{scroll-padding-top:70px}
+  .table-wrap{-webkit-overflow-scrolling:touch}
+  .chart:not(.mini) .ax{font-size:22px}.chart:not(.mini) .el{font-size:22px}.chart:not(.mini) .eln{display:none}.chart:not(.mini) .ln{stroke-width:4}
+}
+@media (max-width:600px){
+  .main{padding-left:14px;padding-right:14px}
+  .largetitle h1{font-size:1.875rem}
+  .card{padding:16px}
+  .hero-team{font-size:1.625rem}
+  .chart-card .row-between{flex-direction:column}
+  .trophy-case{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ttrophies{height:84px}
+  .segmented{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .segmented button{flex-shrink:0}
+  .rec-value{font-size:1.875rem}
+}
+/* navigation: glass tab bar (narrow) and sidebar (wide) */
+.glass{background:var(--glass-bg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--glass-border);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.tabbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:4px;border-radius:30px;width:min(94vw,460px)}
+.tab{flex:1;min-height:50px;min-width:44px;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:24px;color:var(--label-2);font:500 .625rem/1 var(--font);text-decoration:none}
+.tab[aria-current="true"]{color:var(--accent-text);background:var(--fill-2)}
+.side-brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px}
+.side-brand img{height:38px;width:auto}
+.side-brand b{display:block;font-size:1.0625rem}.side-brand span{display:block;font-size:.75rem;color:var(--label-2)}
+.sidebar-item{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 12px;border-radius:var(--radius-sm);color:var(--label);text-decoration:none;font-size:.9375rem}
+.sidebar-item .ico{color:var(--accent-text)}
+.sidebar-item:hover{background:var(--fill-2)}
+.sidebar-item[aria-current="true"]{background:var(--fill);font-weight:600}
+.side-foot{margin-top:auto;font-size:.6875rem;color:var(--label-2);padding:10px}
+footer{color:var(--label-2);font-size:.75rem;padding:40px 0 0;line-height:1.5}
+footer a{color:var(--accent-text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (min-width:900px){
+  .split{display:grid;grid-template-columns:250px minmax(0,1fr)}
+  .sidebar{display:flex;flex-direction:column;gap:2px;padding:20px 12px;position:sticky;top:0;height:100vh;border-right:.5px solid var(--separator);background:var(--glass-bg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+  .tabbar{display:none}
+  .main{padding-bottom:60px}
+  .two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+}
+@media (max-width:600px){.hero{grid-template-columns:1fr;text-align:center;justify-items:center;padding:24px}.hero-score{justify-content:center}.hero-trophy{height:170px}.grid{grid-template-columns:minmax(0,1fr)}.odds-row{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-transparency:reduce){.glass,.sidebar{background:var(--bg-cell);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+.bpage{max-width:1240px;margin:0 auto;padding:0 clamp(14px,4vw,40px) 80px}
+.btop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 0 0}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;color:var(--accent-text);text-decoration:none;font-weight:500}
+.back:hover{background:var(--fill-2)}
+.chips-filter{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 26px}
+.fchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--bg-cell);color:var(--label);font:500 .9375rem/1 var(--font);cursor:pointer}
+.fchip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.fchip b{color:var(--label-2);font-weight:600;font-variant-numeric:tabular-nums}
+.fchip[aria-pressed="true"]{background:var(--label);color:var(--bg)}
+.fchip[aria-pressed="true"] b{color:inherit;opacity:.7}
+.rafters{position:relative;border-radius:var(--radius-lg);padding:26px 22px 34px;background:radial-gradient(120% 80% at 50% 0%,rgba(255,214,10,.10),transparent 60%),linear-gradient(180deg,#1b1b1f,#0b0b0d);overflow:hidden;min-height:440px}
+.rafters::before{content:"";position:absolute;left:0;right:0;top:14px;height:10px;background:linear-gradient(180deg,#3a3a3e,#232326);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.bgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:30px 22px}
+.banner{margin:0;transform-origin:50% 0;animation:sway 7s ease-in-out infinite;animation-delay:var(--d)}
+.banner svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
+.banner figcaption{text-align:center;font-size:.75rem;color:rgba(235,235,245,.6);margin-top:8px}
+.banner[hidden]{display:none}
+@keyframes sway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+.b-league{fill:#fff;font:700 9px/1 var(--font);letter-spacing:.18em;text-anchor:middle;opacity:.85}
+.b-champ{fill:#fff;font:800 15px/1 var(--font);letter-spacing:.22em;text-anchor:middle}
+.b-year{fill:#fff;font:800 44px/1 var(--font);letter-spacing:-.01em;text-anchor:middle}
+.b-team{fill:#fff;font-weight:700;font-family:var(--font);text-anchor:middle;letter-spacing:.04em}
+.b-mgr{fill:#fff;font:500 10px/1 var(--font);text-anchor:middle;opacity:.8}
+.b-score{fill:#fff;font:600 10px/1 var(--font);text-anchor:middle;opacity:.85;font-variant-numeric:tabular-nums}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(235,235,245,.16);text-align:center;pointer-events:none}
+.empty[hidden]{display:none}
+.empty .sucks{font:800 clamp(2.6rem,9vw,5.5rem)/1 var(--font);letter-spacing:-.02em;text-transform:lowercase}
+.empty .who{margin-top:10px;font-size:.9375rem;color:rgba(235,235,245,.28)}
+.web{position:absolute;width:150px;height:150px;color:rgba(235,235,245,.22)}
+.web.tl{top:24px;left:0}.web.tr{top:24px;right:0;transform:scaleX(-1)}.web.bl{bottom:0;left:0;transform:scaleY(-1);width:110px;height:110px}
+.fly{position:absolute;width:34px;height:23px;color:rgba(235,235,245,.7);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.fly .wing{animation:buzz .06s linear infinite alternate;transform-origin:50% 100%}
+@keyframes buzz{to{transform:scaleY(.4)}}
+.fly1{top:36%;left:30%;animation:f1 6s ease-in-out infinite}
+.fly2{top:58%;left:62%;animation:f2 7.5s ease-in-out infinite}
+.fly3{top:28%;left:70%;animation:f3 5s ease-in-out infinite}
+@keyframes f1{0%,100%{transform:translate(0,0)}25%{transform:translate(90px,-40px) rotate(20deg)}50%{transform:translate(30px,60px) rotate(-15deg)}75%{transform:translate(-70px,10px) rotate(10deg)}}
+@keyframes f2{0%,100%{transform:translate(0,0) scaleX(-1)}30%{transform:translate(-110px,-30px) scaleX(-1)}60%{transform:translate(-40px,50px)}85%{transform:translate(50px,-20px)}}
+@keyframes f3{0%,100%{transform:translate(0,0)}33%{transform:translate(-60px,70px) rotate(-25deg)}66%{transform:translate(40px,30px) rotate(15deg)}}
+.bnote{color:var(--label-2);font-size:.75rem;margin-top:22px;line-height:1.5}.bnote a{color:var(--accent-text)}
+@media (prefers-reduced-motion:reduce){.banner,.fly,.fly .wing{animation:none!important}}
+@media (max-width:600px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.rafters{padding:24px 12px 28px}.web{width:100px;height:100px}}
+</style></head><body>
+<div class="bpage">
+  <div class="btop"><a class="back" href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Record Book</a></div>
+  <header class="largetitle" style="padding-top:8px"><h1>Championship Banners</h1><p>Legion of Doom · 6 titles · 2020–2026</p></header>
+  <div class="chips-filter" role="group" aria-label="Filter by team">
+  <button type="button" class="fchip" data-owner="" aria-pressed="true"><i style="background:linear-gradient(135deg,#0a84ff,#30d158,#ff9f0a,#ff453a,#bf5af2,#40c8e0)"></i>All Teams <b>6</b></button>
+  <button type="button" class="fchip" data-owner="24D76" aria-pressed="false"><i style="background:#0a84ff"></i>Arjun Kotwal <b>2</b></button><button type="button" class="fchip" data-owner="BE076" aria-pressed="false"><i style="background:#30d158"></i>Kate H &amp; Hany Kim <b>2</b></button><button type="button" class="fchip" data-owner="B87A5" aria-pressed="false"><i style="background:#bf5af2"></i>Devan Desai <b>1</b></button><button type="button" class="fchip" data-owner="BBB65" aria-pressed="false"><i style="background:#ff453a"></i>Jay Ganesh <b>1</b></button><button type="button" class="fchip" data-owner="B0632" aria-pressed="false"><i style="background:#ff9f0a"></i>Ady Raina <b>0</b></button><button type="button" class="fchip" data-owner="800E0" aria-pressed="false"><i style="background:#8e8e93"></i>Beep Boop <b>0</b></button><button type="button" class="fchip" data-owner="FA525" aria-pressed="false"><i style="background:#40c8e0"></i>Serena Kotwal <b>0</b></button><button type="button" class="fchip" data-owner="B3581" aria-pressed="false"><i style="background:#8e8e93"></i>Syona Varty <b>0</b></button>
+</div>
+  <div class="rafters">
+    <div class="bgrid"><figure class="banner" data-owner="BE076" style="--d:0s">
+<svg viewBox="0 0 200 350" role="img" aria-label="2025 champion banner: Dallas Sucks, Kate H &amp; Hany Kim">
+  <defs><linearGradient id="g2025" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e8237"/><stop offset="1" stop-color="#10471e"/></linearGradient>
+  <linearGradient id="g2025s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <path d="M60 2 L36 24 M140 2 L164 24" stroke="#8e8e93" stroke-width="1.5"/>
+  <circle cx="60" cy="2" r="2" fill="#8e8e93"/><circle cx="140" cy="2" r="2" fill="#8e8e93"/>
+  <rect x="4" y="20" width="192" height="8" rx="4" fill="#5a5a5e"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2025)"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2025s)"/>
+  <rect x="12" y="34" width="176" height="5" fill="#30d158"/>
+  <rect x="12" y="290" width="176" height="5" fill="#30d158"/>
+  <path d="M20 44 H180 V296 L100 334 L20 296 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="100" y="62" class="b-league">LEGION OF DOOM</text>
+  <image href="assets/lombardi.png" x="76" y="70" width="48" height="104"/>
+  <text x="100" y="196" class="b-champ">CHAMPIONS</text>
+  <text x="100" y="238" class="b-year">2025</text>
+  <text x="100" y="262" class="b-team" style="font-size:15px">DALLAS SUCKS</text><text x="100" y="278" class="b-mgr">Kate H &amp; Hany Kim</text>
+  <text x="100" y="314" class="b-score">229.15 – 222.15</text>
+</svg>
+<figcaption>2025 · Dallas Sucks beat Jetta Late Than Never</figcaption>
+</figure><figure class="banner" data-owner="B87A5" style="--d:-1.3s">
+<svg viewBox="0 0 200 350" role="img" aria-label="2024 champion banner: Jackson Jags, Devan Desai">
+  <defs><linearGradient id="g2024" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#763896"/><stop offset="1" stop-color="#411f52"/></linearGradient>
+  <linearGradient id="g2024s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <path d="M60 2 L36 24 M140 2 L164 24" stroke="#8e8e93" stroke-width="1.5"/>
+  <circle cx="60" cy="2" r="2" fill="#8e8e93"/><circle cx="140" cy="2" r="2" fill="#8e8e93"/>
+  <rect x="4" y="20" width="192" height="8" rx="4" fill="#5a5a5e"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2024)"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2024s)"/>
+  <rect x="12" y="34" width="176" height="5" fill="#bf5af2"/>
+  <rect x="12" y="290" width="176" height="5" fill="#bf5af2"/>
+  <path d="M20 44 H180 V296 L100 334 L20 296 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="100" y="62" class="b-league">LEGION OF DOOM</text>
+  <image href="assets/lombardi.png" x="76" y="70" width="48" height="104"/>
+  <text x="100" y="196" class="b-champ">CHAMPIONS</text>
+  <text x="100" y="238" class="b-year">2024</text>
+  <text x="100" y="262" class="b-team" style="font-size:15px">JACKSON JAGS</text><text x="100" y="278" class="b-mgr">Devan Desai</text>
+  <text x="100" y="314" class="b-score">264.35 – 196.00</text>
+</svg>
+<figcaption>2024 · Jackson Jags beat Najeenie In a Bottle</figcaption>
+</figure><figure class="banner" data-owner="24D76" style="--d:-2.6s">
+<svg viewBox="0 0 200 350" role="img" aria-label="2023 champion banner: Najeenie In a Bottle, Arjun Kotwal">
+  <defs><linearGradient id="g2023" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06529e"/><stop offset="1" stop-color="#032d57"/></linearGradient>
+  <linearGradient id="g2023s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <path d="M60 2 L36 24 M140 2 L164 24" stroke="#8e8e93" stroke-width="1.5"/>
+  <circle cx="60" cy="2" r="2" fill="#8e8e93"/><circle cx="140" cy="2" r="2" fill="#8e8e93"/>
+  <rect x="4" y="20" width="192" height="8" rx="4" fill="#5a5a5e"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2023)"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2023s)"/>
+  <rect x="12" y="34" width="176" height="5" fill="#0a84ff"/>
+  <rect x="12" y="290" width="176" height="5" fill="#0a84ff"/>
+  <path d="M20 44 H180 V296 L100 334 L20 296 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="100" y="62" class="b-league">LEGION OF DOOM</text>
+  <image href="assets/lombardi.png" x="76" y="70" width="48" height="104"/>
+  <text x="100" y="196" class="b-champ">CHAMPIONS</text>
+  <text x="100" y="238" class="b-year">2023</text>
+  <text x="100" y="251" class="b-team" style="font-size:15px">NAJEENIE</text><text x="100" y="268" class="b-team" style="font-size:15px">IN A BOTTLE</text><text x="100" y="285" class="b-mgr">Arjun Kotwal</text>
+  <text x="100" y="314" class="b-score">611.00 – 522.80</text>
+</svg>
+<figcaption>2023 · Najeenie In a Bottle beat Dallas Sucks</figcaption>
+</figure><figure class="banner" data-owner="BBB65" style="--d:-3.9000000000000004s">
+<svg viewBox="0 0 200 350" role="img" aria-label="2022 champion banner: Guy Below MeSux Guy Below MeSux, Jay Ganesh">
+  <defs><linearGradient id="g2022" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2b24"/><stop offset="1" stop-color="#571714"/></linearGradient>
+  <linearGradient id="g2022s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <path d="M60 2 L36 24 M140 2 L164 24" stroke="#8e8e93" stroke-width="1.5"/>
+  <circle cx="60" cy="2" r="2" fill="#8e8e93"/><circle cx="140" cy="2" r="2" fill="#8e8e93"/>
+  <rect x="4" y="20" width="192" height="8" rx="4" fill="#5a5a5e"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2022)"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2022s)"/>
+  <rect x="12" y="34" width="176" height="5" fill="#ff453a"/>
+  <rect x="12" y="290" width="176" height="5" fill="#ff453a"/>
+  <path d="M20 44 H180 V296 L100 334 L20 296 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="100" y="62" class="b-league">LEGION OF DOOM</text>
+  <image href="assets/lombardi.png" x="76" y="70" width="48" height="104"/>
+  <text x="100" y="196" class="b-champ">CHAMPIONS</text>
+  <text x="100" y="238" class="b-year">2022</text>
+  <text x="100" y="251" class="b-team" style="font-size:13px">GUY BELOW MESUX</text><text x="100" y="266" class="b-team" style="font-size:13px">GUY BELOW MESUX</text><text x="100" y="285" class="b-mgr">Jay Ganesh</text>
+  <text x="100" y="314" class="b-score">459.90 – 437.85</text>
+</svg>
+<figcaption>2022 · Guy Below MeSux Guy Below MeSux beat Najeenie In a Bottle</figcaption>
+</figure><figure class="banner" data-owner="BE076" style="--d:-5.2s">
+<svg viewBox="0 0 200 350" role="img" aria-label="2021 champion banner: Dallas Sucks, Kate H &amp; Hany Kim">
+  <defs><linearGradient id="g2021" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e8237"/><stop offset="1" stop-color="#10471e"/></linearGradient>
+  <linearGradient id="g2021s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <path d="M60 2 L36 24 M140 2 L164 24" stroke="#8e8e93" stroke-width="1.5"/>
+  <circle cx="60" cy="2" r="2" fill="#8e8e93"/><circle cx="140" cy="2" r="2" fill="#8e8e93"/>
+  <rect x="4" y="20" width="192" height="8" rx="4" fill="#5a5a5e"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2021)"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2021s)"/>
+  <rect x="12" y="34" width="176" height="5" fill="#30d158"/>
+  <rect x="12" y="290" width="176" height="5" fill="#30d158"/>
+  <path d="M20 44 H180 V296 L100 334 L20 296 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="100" y="62" class="b-league">LEGION OF DOOM</text>
+  <image href="assets/lombardi.png" x="76" y="70" width="48" height="104"/>
+  <text x="100" y="196" class="b-champ">CHAMPIONS</text>
+  <text x="100" y="238" class="b-year">2021</text>
+  <text x="100" y="262" class="b-team" style="font-size:15px">DALLAS SUCKS</text><text x="100" y="278" class="b-mgr">Kate H &amp; Hany Kim</text>
+  <text x="100" y="314" class="b-score">507.95 – 495.20</text>
+</svg>
+<figcaption>2021 · Dallas Sucks beat Najeenie In a Bottle</figcaption>
+</figure><figure class="banner" data-owner="24D76" style="--d:0s">
+<svg viewBox="0 0 200 350" role="img" aria-label="2020 champion banner: Mahomie-Wan Kenobis, Arjun Kotwal">
+  <defs><linearGradient id="g2020" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06529e"/><stop offset="1" stop-color="#032d57"/></linearGradient>
+  <linearGradient id="g2020s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <path d="M60 2 L36 24 M140 2 L164 24" stroke="#8e8e93" stroke-width="1.5"/>
+  <circle cx="60" cy="2" r="2" fill="#8e8e93"/><circle cx="140" cy="2" r="2" fill="#8e8e93"/>
+  <rect x="4" y="20" width="192" height="8" rx="4" fill="#5a5a5e"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2020)"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#g2020s)"/>
+  <rect x="12" y="34" width="176" height="5" fill="#0a84ff"/>
+  <rect x="12" y="290" width="176" height="5" fill="#0a84ff"/>
+  <path d="M20 44 H180 V296 L100 334 L20 296 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="100" y="62" class="b-league">LEGION OF DOOM</text>
+  <image href="assets/lombardi.png" x="76" y="70" width="48" height="104"/>
+  <text x="100" y="196" class="b-champ">CHAMPIONS</text>
+  <text x="100" y="238" class="b-year">2020</text>
+  <text x="100" y="251" class="b-team" style="font-size:15px">MAHOMIE-WAN</text><text x="100" y="268" class="b-team" style="font-size:15px">KENOBIS</text><text x="100" y="285" class="b-mgr">Arjun Kotwal</text>
+  <text x="100" y="314" class="b-score">188.20 – 136.05</text>
+</svg>
+<figcaption>2020 · Mahomie-Wan Kenobis beat Team Wentzylvania</figcaption>
+</figure></div>
+    <div class="empty" hidden><svg class="web tl" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">
+  <line x1="0" y1="0" x2="160.0" y2="0.0"/><line x1="0" y1="0" x2="154.5" y2="41.4"/><line x1="0" y1="0" x2="138.6" y2="80.0"/><line x1="0" y1="0" x2="113.1" y2="113.1"/><line x1="0" y1="0" x2="80.0" y2="138.6"/><line x1="0" y1="0" x2="41.4" y2="154.5"/><line x1="0" y1="0" x2="0.0" y2="160.0"/>
+  <path d="M31.0 0.0 Q16.9 2.2 23.2 6.2 Q22.2 9.2 26.8 15.5 Q13.5 10.4 17.0 17.0 Q14.6 19.1 15.5 26.8 Q6.5 15.7 6.2 23.2 Q3.1 23.8 0.0 31.0"/><path d="M55.0 0.0 Q40.6 5.4 46.4 12.4 Q44.3 18.4 47.6 27.5 Q32.5 25.0 33.9 33.9 Q29.2 38.1 27.5 47.6 Q15.7 37.9 12.4 46.4 Q6.2 47.6 0.0 55.0"/><path d="M81.0 0.0 Q66.4 8.8 71.5 19.2 Q68.3 28.4 70.1 40.5 Q53.1 40.8 52.3 52.3 Q45.0 58.7 40.5 70.1 Q25.6 61.9 19.2 71.5 Q9.6 73.4 0.0 81.0"/><path d="M107.0 0.0 Q92.2 12.2 96.6 25.9 Q92.4 38.4 92.7 53.5 Q73.7 56.7 70.7 70.7 Q60.8 79.4 53.5 92.7 Q35.5 86.0 25.9 96.6 Q13.0 99.2 0.0 107.0"/><path d="M133.0 0.0 Q118.0 15.6 121.7 32.6 Q116.4 48.3 115.2 66.5 Q94.3 72.5 89.1 89.1 Q76.6 100.0 66.5 115.2 Q45.4 110.0 32.6 121.7 Q16.3 124.9 0.0 133.0"/>
+</g></svg><svg class="web tr" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">
+  <line x1="0" y1="0" x2="160.0" y2="0.0"/><line x1="0" y1="0" x2="154.5" y2="41.4"/><line x1="0" y1="0" x2="138.6" y2="80.0"/><line x1="0" y1="0" x2="113.1" y2="113.1"/><line x1="0" y1="0" x2="80.0" y2="138.6"/><line x1="0" y1="0" x2="41.4" y2="154.5"/><line x1="0" y1="0" x2="0.0" y2="160.0"/>
+  <path d="M31.0 0.0 Q16.9 2.2 23.2 6.2 Q22.2 9.2 26.8 15.5 Q13.5 10.4 17.0 17.0 Q14.6 19.1 15.5 26.8 Q6.5 15.7 6.2 23.2 Q3.1 23.8 0.0 31.0"/><path d="M55.0 0.0 Q40.6 5.4 46.4 12.4 Q44.3 18.4 47.6 27.5 Q32.5 25.0 33.9 33.9 Q29.2 38.1 27.5 47.6 Q15.7 37.9 12.4 46.4 Q6.2 47.6 0.0 55.0"/><path d="M81.0 0.0 Q66.4 8.8 71.5 19.2 Q68.3 28.4 70.1 40.5 Q53.1 40.8 52.3 52.3 Q45.0 58.7 40.5 70.1 Q25.6 61.9 19.2 71.5 Q9.6 73.4 0.0 81.0"/><path d="M107.0 0.0 Q92.2 12.2 96.6 25.9 Q92.4 38.4 92.7 53.5 Q73.7 56.7 70.7 70.7 Q60.8 79.4 53.5 92.7 Q35.5 86.0 25.9 96.6 Q13.0 99.2 0.0 107.0"/><path d="M133.0 0.0 Q118.0 15.6 121.7 32.6 Q116.4 48.3 115.2 66.5 Q94.3 72.5 89.1 89.1 Q76.6 100.0 66.5 115.2 Q45.4 110.0 32.6 121.7 Q16.3 124.9 0.0 133.0"/>
+</g></svg><svg class="web bl" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">
+  <line x1="0" y1="0" x2="160.0" y2="0.0"/><line x1="0" y1="0" x2="154.5" y2="41.4"/><line x1="0" y1="0" x2="138.6" y2="80.0"/><line x1="0" y1="0" x2="113.1" y2="113.1"/><line x1="0" y1="0" x2="80.0" y2="138.6"/><line x1="0" y1="0" x2="41.4" y2="154.5"/><line x1="0" y1="0" x2="0.0" y2="160.0"/>
+  <path d="M31.0 0.0 Q16.9 2.2 23.2 6.2 Q22.2 9.2 26.8 15.5 Q13.5 10.4 17.0 17.0 Q14.6 19.1 15.5 26.8 Q6.5 15.7 6.2 23.2 Q3.1 23.8 0.0 31.0"/><path d="M55.0 0.0 Q40.6 5.4 46.4 12.4 Q44.3 18.4 47.6 27.5 Q32.5 25.0 33.9 33.9 Q29.2 38.1 27.5 47.6 Q15.7 37.9 12.4 46.4 Q6.2 47.6 0.0 55.0"/><path d="M81.0 0.0 Q66.4 8.8 71.5 19.2 Q68.3 28.4 70.1 40.5 Q53.1 40.8 52.3 52.3 Q45.0 58.7 40.5 70.1 Q25.6 61.9 19.2 71.5 Q9.6 73.4 0.0 81.0"/><path d="M107.0 0.0 Q92.2 12.2 96.6 25.9 Q92.4 38.4 92.7 53.5 Q73.7 56.7 70.7 70.7 Q60.8 79.4 53.5 92.7 Q35.5 86.0 25.9 96.6 Q13.0 99.2 0.0 107.0"/><path d="M133.0 0.0 Q118.0 15.6 121.7 32.6 Q116.4 48.3 115.2 66.5 Q94.3 72.5 89.1 89.1 Q76.6 100.0 66.5 115.2 Q45.4 110.0 32.6 121.7 Q16.3 124.9 0.0 133.0"/>
+</g></svg><svg class="fly fly1" viewBox="0 0 24 16" aria-hidden="true"><ellipse cx="12" cy="10" rx="4.5" ry="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.2" fill="currentColor"/><path d="M9 12l-2 3M12 13l0 3M15 12l2 3" stroke="currentColor" stroke-width=".8"/><ellipse class="wing" cx="10" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/><ellipse class="wing" cx="14" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/></svg><svg class="fly fly2" viewBox="0 0 24 16" aria-hidden="true"><ellipse cx="12" cy="10" rx="4.5" ry="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.2" fill="currentColor"/><path d="M9 12l-2 3M12 13l0 3M15 12l2 3" stroke="currentColor" stroke-width=".8"/><ellipse class="wing" cx="10" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/><ellipse class="wing" cx="14" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/></svg><svg class="fly fly3" viewBox="0 0 24 16" aria-hidden="true"><ellipse cx="12" cy="10" rx="4.5" ry="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.2" fill="currentColor"/><path d="M9 12l-2 3M12 13l0 3M15 12l2 3" stroke="currentColor" stroke-width=".8"/><ellipse class="wing" cx="10" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/><ellipse class="wing" cx="14" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/></svg><div class="sucks">team sucks</div><div class="who"></div></div>
+  </div>
+  <p class="bnote">Banner colors match each team's line on the Odds by Week chart. Trophy image: <a href="https://commons.wikimedia.org/wiki/File:Lombardi_Trophy.png">“Lombardi Trophy”</a> by Teo's89, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+</div>
+<script>
+const chips=[...document.querySelectorAll('.fchip')],bans=[...document.querySelectorAll('.banner')],empty=document.querySelector('.empty');
+function apply(k){chips.forEach(c=>c.setAttribute('aria-pressed',c.dataset.owner===k));
+  let n=0;bans.forEach(b=>{const show=!k||b.dataset.owner===k;b.hidden=!show;if(show)n++;});
+  empty.hidden=n>0;if(!n)empty.querySelector('.who').textContent=chips.find(c=>c.dataset.owner===k).childNodes[1].textContent.trim()+' · 0 banners';
+  history.replaceState(null,'',k?'#'+k:location.pathname);}
+chips.forEach(c=>c.addEventListener('click',()=>apply(c.dataset.owner)));
+const h=location.hash.slice(1);if(h&&chips.some(c=>c.dataset.owner===h))apply(h);
+</script></body></html>

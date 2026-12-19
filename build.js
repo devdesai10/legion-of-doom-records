@@ -306,6 +306,7 @@ const ICONS = {
   flame: '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 5-5 8a7 7 0 0 0 7 7z"/>',
   swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5 14 2h3v3l-4.5 4.5M5 14l-2 2 4 4 2-2"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
 };
 const icon = (k, s = 20) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
@@ -654,6 +655,11 @@ table.compact td:nth-child(2){white-space:normal;min-width:140px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .legend b{color:var(--label)}
+.banner-link{display:flex;align-items:center;gap:14px;margin-top:16px;min-height:56px;padding:12px 18px;border-radius:var(--radius-lg);background:var(--bg-cell);color:var(--label);text-decoration:none}
+.banner-link .ico{color:var(--gold)}
+.banner-link div{flex:1}.banner-link b{display:block}.banner-link span{display:block;font-size:.8125rem;color:var(--label-2)}
+.banner-link>svg:last-child{color:var(--label-3)}
+.banner-link:hover{background:var(--fill-2)}
 /* trophy case (by manager) */
 .tbtn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;width:100%;cursor:pointer;border-radius:var(--radius-md);padding:4px 0}
 .tbtn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
@@ -787,6 +793,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <nav class="sidebar" aria-label="Sections">
   <div class="side-brand"><img src="${TROPHY}" alt=""><div><b>${esc(leagueName)}</b><span>Record Book</span></div></div>
   ${NAV.map(([id, l, ic], i) => `<a class="sidebar-item" href="#${id}" data-nav="${id}" aria-current="${i === 0}">${icon(ic)}${l}</a>`).join('')}
+  <a class="sidebar-item" href="banners.html">${icon('flag')}Banners</a>
   <div class="side-foot">Updated weekly after Monday night</div>
 </nav>
 <header class="mbanner glass">
@@ -798,7 +805,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <main class="main">
   <header class="largetitle"><h1>${esc(leagueName)}</h1><p>Record Book · ${YEARS[0]}–${YEARS[YEARS.length - 1]} · ${games.length} games · ${Object.keys(owners).length} managers</p></header>
   ${current ? section('current', current.year + ' Season', 'Standings and title odds, updated every week.', currentHtml) : ''}
-  ${section('champions', 'Champions', '', `${heroHtml}<div class="subhead">Trophy Case</div>${caseHtml}
+  ${section('champions', 'Champions', '', `${heroHtml}<a class="banner-link" href="banners.html">${icon('flag', 22)}<div><b>Championship Banners</b><span>Every title, hung in the rafters</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><div class="subhead">Trophy Case</div>${caseHtml}
     <div class="subhead">Honor Roll</div>${honorsHtml}`)}
   ${section('standings', 'All-Time Standings', 'Record and points are regular season. Playoff W-L counts winners bracket games.', standingsHtml)}
   ${section('records', 'Records', 'Season records use points per game because the regular season grew from 13 to 14 weeks in 2024.', recordsHtml)}
@@ -814,3 +821,127 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
 console.log('ok', games.length, 'games', weekly.length, 'weekly scores');
+
+// ---------- banners.html: a rafter banner for every championship ----------
+{
+  const colorSeason = current || seasons[seasons.length - 1];
+  const ownerColor = {};
+  Object.keys(colorSeason.teams).map(Number).forEach((id, i) => { ownerColor[colorSeason.teams[id].owner] = LINE_COLORS[i % LINE_COLORS.length]; });
+  const colorOf = k => ownerColor[k] || '#8e8e93';
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const fit = (s, max, w) => Math.min(max, Math.floor(w / (s.length * 0.72)));
+  const split2 = s => { const w = s.split(' '); if (s.length <= 15 || w.length < 2) return [s]; let best = [s], diff = 1e9;
+    for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '); const d = Math.max(a.length, b.length); if (d < diff) { diff = d; best = [a, b]; } } return best; };
+
+  const banner = (r, i) => {
+    const id = r.champ.id, k = tOwner(r.year, id), col = colorOf(k);
+    const team = tName(r.year, id), mgr = nameOf(k);
+    const g = `g${r.year}`;
+    return `<figure class="banner" data-owner="${k}" style="--d:${(i % 5) * -1.3}s">
+<svg viewBox="0 0 200 350" role="img" aria-label="${r.year} champion banner: ${esc(team)}, ${esc(mgr)}">
+  <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col, 0.62)}"/><stop offset="1" stop-color="${shade(col, 0.34)}"/></linearGradient>
+  <linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <path d="M60 2 L36 24 M140 2 L164 24" stroke="#8e8e93" stroke-width="1.5"/>
+  <circle cx="60" cy="2" r="2" fill="#8e8e93"/><circle cx="140" cy="2" r="2" fill="#8e8e93"/>
+  <rect x="4" y="20" width="192" height="8" rx="4" fill="#5a5a5e"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#${g})"/>
+  <path d="M12 26 H188 V302 L100 344 L12 302 Z" fill="url(#${g}s)"/>
+  <rect x="12" y="34" width="176" height="5" fill="${col}"/>
+  <rect x="12" y="290" width="176" height="5" fill="${col}"/>
+  <path d="M20 44 H180 V296 L100 334 L20 296 Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="100" y="62" class="b-league">${esc(leagueName.toUpperCase())}</text>
+  <image href="${TROPHY}" x="76" y="70" width="48" height="104"/>
+  <text x="100" y="196" class="b-champ">CHAMPIONS</text>
+  <text x="100" y="238" class="b-year">${r.year}</text>
+  ${(() => { const ls = split2(team.toUpperCase()); const fs2 = Math.min(...ls.map(l => fit(l, 15, 150))); return ls.map((l, j) => `<text x="100" y="${(ls.length > 1 ? 251 : 262) + j * (fs2 + 2)}" class="b-team" style="font-size:${fs2}px">${esc(l)}</text>`).join('') + `<text x="100" y="${ls.length > 1 ? 285 : 278}" class="b-mgr">${esc(mgr)}</text>`; })()}
+  <text x="100" y="314" class="b-score">${f2(r.champ.pts)} – ${f2(r.ru.pts)}</text>
+</svg>
+<figcaption>${r.year} · ${esc(team)} beat ${esc(tName(r.year, r.ru.id))}</figcaption>
+</figure>`;
+  };
+
+  const managers = Object.values(owners).sort((a, b) => b.titles.length - a.titles.length || a.name.localeCompare(b.name));
+  const chips = `<div class="chips-filter" role="group" aria-label="Filter by team">
+  <button type="button" class="fchip" data-owner="" aria-pressed="true"><i style="background:linear-gradient(135deg,${LINE_COLORS.slice(0, 6).join(',')})"></i>All Teams <b>${done.length}</b></button>
+  ${managers.map(o => `<button type="button" class="fchip" data-owner="${o.key}" aria-pressed="false"><i style="background:${colorOf(o.key)}"></i>${esc(o.name)} <b>${o.titles.length}</b></button>`).join('')}
+</div>`;
+
+  const fly = n => `<svg class="fly fly${n}" viewBox="0 0 24 16" aria-hidden="true"><ellipse cx="12" cy="10" rx="4.5" ry="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.2" fill="currentColor"/><path d="M9 12l-2 3M12 13l0 3M15 12l2 3" stroke="currentColor" stroke-width=".8"/><ellipse class="wing" cx="10" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/><ellipse class="wing" cx="14" cy="5" rx="4" ry="2.4" fill="currentColor" opacity=".35"/></svg>`;
+  const web = cls => `<svg class="web ${cls}" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">
+  ${[0, 15, 30, 45, 60, 75, 90].map(a => { const r = a * Math.PI / 180; return `<line x1="0" y1="0" x2="${(Math.cos(r) * 160).toFixed(1)}" y2="${(Math.sin(r) * 160).toFixed(1)}"/>`; }).join('')}
+  ${[28, 52, 78, 104, 130].map(d => `<path d="${[0, 15, 30, 45, 60, 75, 90].map((a, j) => { const r = a * Math.PI / 180, dd = d + (j % 2 ? -4 : 3); return (j ? 'Q' + (Math.cos(r - 0.13) * (dd - 7)).toFixed(1) + ' ' + (Math.sin(r - 0.13) * (dd - 7)).toFixed(1) + ' ' : 'M') + (Math.cos(r) * dd).toFixed(1) + ' ' + (Math.sin(r) * dd).toFixed(1); }).join(' ')}"/>`).join('')}
+</g></svg>`;
+
+  const bCSS = `
+.bpage{max-width:1240px;margin:0 auto;padding:0 clamp(14px,4vw,40px) 80px}
+.btop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 0 0}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;color:var(--accent-text);text-decoration:none;font-weight:500}
+.back:hover{background:var(--fill-2)}
+.chips-filter{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 26px}
+.fchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--bg-cell);color:var(--label);font:500 .9375rem/1 var(--font);cursor:pointer}
+.fchip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.fchip b{color:var(--label-2);font-weight:600;font-variant-numeric:tabular-nums}
+.fchip[aria-pressed="true"]{background:var(--label);color:var(--bg)}
+.fchip[aria-pressed="true"] b{color:inherit;opacity:.7}
+.rafters{position:relative;border-radius:var(--radius-lg);padding:26px 22px 34px;background:radial-gradient(120% 80% at 50% 0%,rgba(255,214,10,.10),transparent 60%),linear-gradient(180deg,#1b1b1f,#0b0b0d);overflow:hidden;min-height:440px}
+.rafters::before{content:"";position:absolute;left:0;right:0;top:14px;height:10px;background:linear-gradient(180deg,#3a3a3e,#232326);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.bgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:30px 22px}
+.banner{margin:0;transform-origin:50% 0;animation:sway 7s ease-in-out infinite;animation-delay:var(--d)}
+.banner svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
+.banner figcaption{text-align:center;font-size:.75rem;color:rgba(235,235,245,.6);margin-top:8px}
+.banner[hidden]{display:none}
+@keyframes sway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+.b-league{fill:#fff;font:700 9px/1 var(--font);letter-spacing:.18em;text-anchor:middle;opacity:.85}
+.b-champ{fill:#fff;font:800 15px/1 var(--font);letter-spacing:.22em;text-anchor:middle}
+.b-year{fill:#fff;font:800 44px/1 var(--font);letter-spacing:-.01em;text-anchor:middle}
+.b-team{fill:#fff;font-weight:700;font-family:var(--font);text-anchor:middle;letter-spacing:.04em}
+.b-mgr{fill:#fff;font:500 10px/1 var(--font);text-anchor:middle;opacity:.8}
+.b-score{fill:#fff;font:600 10px/1 var(--font);text-anchor:middle;opacity:.85;font-variant-numeric:tabular-nums}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(235,235,245,.16);text-align:center;pointer-events:none}
+.empty[hidden]{display:none}
+.empty .sucks{font:800 clamp(2.6rem,9vw,5.5rem)/1 var(--font);letter-spacing:-.02em;text-transform:lowercase}
+.empty .who{margin-top:10px;font-size:.9375rem;color:rgba(235,235,245,.28)}
+.web{position:absolute;width:150px;height:150px;color:rgba(235,235,245,.22)}
+.web.tl{top:24px;left:0}.web.tr{top:24px;right:0;transform:scaleX(-1)}.web.bl{bottom:0;left:0;transform:scaleY(-1);width:110px;height:110px}
+.fly{position:absolute;width:34px;height:23px;color:rgba(235,235,245,.7);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.fly .wing{animation:buzz .06s linear infinite alternate;transform-origin:50% 100%}
+@keyframes buzz{to{transform:scaleY(.4)}}
+.fly1{top:36%;left:30%;animation:f1 6s ease-in-out infinite}
+.fly2{top:58%;left:62%;animation:f2 7.5s ease-in-out infinite}
+.fly3{top:28%;left:70%;animation:f3 5s ease-in-out infinite}
+@keyframes f1{0%,100%{transform:translate(0,0)}25%{transform:translate(90px,-40px) rotate(20deg)}50%{transform:translate(30px,60px) rotate(-15deg)}75%{transform:translate(-70px,10px) rotate(10deg)}}
+@keyframes f2{0%,100%{transform:translate(0,0) scaleX(-1)}30%{transform:translate(-110px,-30px) scaleX(-1)}60%{transform:translate(-40px,50px)}85%{transform:translate(50px,-20px)}}
+@keyframes f3{0%,100%{transform:translate(0,0)}33%{transform:translate(-60px,70px) rotate(-25deg)}66%{transform:translate(40px,30px) rotate(15deg)}}
+.bnote{color:var(--label-2);font-size:.75rem;margin-top:22px;line-height:1.5}.bnote a{color:var(--accent-text)}
+@media (prefers-reduced-motion:reduce){.banner,.fly,.fly .wing{animation:none!important}}
+@media (max-width:600px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.rafters{padding:24px 12px 28px}.web{width:100px;height:100px}}
+`;
+  const bJS = `
+const chips=[...document.querySelectorAll('.fchip')],bans=[...document.querySelectorAll('.banner')],empty=document.querySelector('.empty');
+function apply(k){chips.forEach(c=>c.setAttribute('aria-pressed',c.dataset.owner===k));
+  let n=0;bans.forEach(b=>{const show=!k||b.dataset.owner===k;b.hidden=!show;if(show)n++;});
+  empty.hidden=n>0;if(!n)empty.querySelector('.who').textContent=chips.find(c=>c.dataset.owner===k).childNodes[1].textContent.trim()+' · 0 banners';
+  history.replaceState(null,'',k?'#'+k:location.pathname);}
+chips.forEach(c=>c.addEventListener('click',()=>apply(c.dataset.owner)));
+const h=location.hash.slice(1);if(h&&chips.some(c=>c.dataset.owner===h))apply(h);
+`;
+  const bHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(leagueName)} · Championship Banners</title><link rel="icon" href="${TROPHY}"><link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>${CSS}${bCSS}</style></head><body>
+<div class="bpage">
+  <div class="btop"><a class="back" href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Record Book</a></div>
+  <header class="largetitle" style="padding-top:8px"><h1>Championship Banners</h1><p>${esc(leagueName)} · ${done.length} titles · ${YEARS[0]}–${YEARS[YEARS.length - 1]}</p></header>
+  ${chips}
+  <div class="rafters">
+    <div class="bgrid">${[...done].reverse().map(banner).join('')}</div>
+    <div class="empty" hidden>${web('tl')}${web('tr')}${web('bl')}${fly(1)}${fly(2)}${fly(3)}<div class="sucks">team sucks</div><div class="who"></div></div>
+  </div>
+  <p class="bnote">Banner colors match each team's line on the Odds by Week chart. Trophy image: <a href="https://commons.wikimedia.org/wiki/File:Lombardi_Trophy.png">“Lombardi Trophy”</a> by Teo's89, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+</div>
+<script>${bJS}</script></body></html>`;
+  fs.writeFileSync(path.join(__dirname, 'banners.html'), bHtml);
+  console.log('banners', done.length);
+}
+
