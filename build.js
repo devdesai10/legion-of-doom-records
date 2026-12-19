@@ -666,6 +666,9 @@ th.sortable::after{content:"↕";margin-left:4px;font-size:.9em;opacity:.35}
 th.sortable[aria-sort="ascending"]::after{content:"▲";opacity:1;color:var(--accent-text)}
 th.sortable[aria-sort="descending"]::after{content:"▼";opacity:1;color:var(--accent-text)}
 th.sortable[aria-sort="ascending"],th.sortable[aria-sort="descending"]{color:var(--label)}
+.credit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px;padding-top:16px;border-top:.5px solid var(--separator);font-size:.8125rem;color:var(--label-2)}
+.credit a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--fill-2);color:var(--label);text-decoration:none;font-weight:500}
+.credit a:hover{background:var(--fill)}
 /* trophy case (by manager) */
 .tbtn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;width:100%;cursor:pointer;border-radius:var(--radius-md);padding:4px 0}
 .tbtn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
@@ -837,7 +840,10 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
   ${section('seasons', 'Season by Season', '', seasonsHtml)}
   <footer>Data from the ESPN Fantasy API · Updated ${new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' })} ET.<br>
   Two-week playoff rounds count as one game; each of their weeks counts on its own in weekly records.<br>
-  Trophy image: <a href="https://commons.wikimedia.org/wiki/File:Lombardi_Trophy.png">“Lombardi Trophy”</a> by Teo's89, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</footer>
+  Trophy image: <a href="https://commons.wikimedia.org/wiki/File:Lombardi_Trophy.png">“Lombardi Trophy”</a> by Teo's89, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.<div class="credit">Built by Devan Desai
+  <a href="https://github.com/devdesai10" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+  <a href="https://www.linkedin.com/in/devan-desai-/" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
+</div></footer>
 </main></div>
 <nav class="tabbar glass" aria-label="Sections">${NAV.filter(n => n[0] !== 'streaks').map(([id, l, ic, sl], i) => `<a class="tab" href="#${id}" data-nav="${id}" aria-current="${i === 0}" aria-label="${l}">${icon(ic, 22)}<span>${sl}</span></a>`).join('')}</nav>
 <script>${JS}</script></body></html>`;
@@ -875,8 +881,8 @@ console.log('ok', games.length, 'games', weekly.length, 'weekly scores');
   <text x="100" y="62" class="b-league">${esc(leagueName.toUpperCase())}</text>
   <image href="${TROPHY}" x="76" y="70" width="48" height="104"/>
   <text x="100" y="196" class="b-champ">CHAMPIONS</text>
-  <text x="100" y="238" class="b-year">${r.year}</text>
-  ${(() => { const ls = split2(team.toUpperCase()); const fs2 = Math.min(...ls.map(l => fit(l, 15, 150))); return ls.map((l, j) => `<text x="100" y="${(ls.length > 1 ? 251 : 262) + j * (fs2 + 2)}" class="b-team" style="font-size:${fs2}px">${esc(l)}</text>`).join('') + `<text x="100" y="${ls.length > 1 ? 285 : 278}" class="b-mgr">${esc(mgr)}</text>`; })()}
+  ${split2(team.toUpperCase()).length > 1 ? `<text x="100" y="230" class="b-year" style="font-size:38px">${r.year}</text>` : `<text x="100" y="238" class="b-year">${r.year}</text>`}
+  ${(() => { const ls = split2(team.toUpperCase()); const fs2 = Math.min(...ls.map(l => fit(l, 15, 150))); return ls.map((l, j) => `<text x="100" y="${(ls.length > 1 ? 250 : 262) + j * (fs2 + 2)}" class="b-team" style="font-size:${fs2}px">${esc(l)}</text>`).join('') + `<text x="100" y="${ls.length > 1 ? 285 : 278}" class="b-mgr">${esc(mgr)}</text>`; })()}
   <text x="100" y="314" class="b-score">${f2(r.champ.pts)} – ${f2(r.ru.pts)}</text>
 </svg>
 <figcaption>${r.year} · ${esc(team)} beat ${esc(tName(r.year, r.ru.id))}</figcaption>
@@ -961,7 +967,10 @@ const h=location.hash.slice(1);if(h&&chips.some(c=>c.dataset.owner===h))apply(h)
     <div class="bgrid">${[...done].reverse().map(banner).join('')}</div>
     <div class="empty" hidden>${web('tl')}${web('tr')}${web('bl')}${fly(1)}${fly(2)}${fly(3)}<div class="sucks">team sucks</div><div class="who"></div></div>
   </div>
-  <p class="bnote">Banner colors match each team's line on the Odds by Week chart. Trophy image: <a href="https://commons.wikimedia.org/wiki/File:Lombardi_Trophy.png">“Lombardi Trophy”</a> by Teo's89, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+  <p class="bnote">Banner colors match each team's line on the Odds by Week chart. Trophy image: <a href="https://commons.wikimedia.org/wiki/File:Lombardi_Trophy.png">“Lombardi Trophy”</a> by Teo's89, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><div class="credit">Built by Devan Desai
+  <a href="https://github.com/devdesai10" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+  <a href="https://www.linkedin.com/in/devan-desai-/" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
+</div>
 </div>
 <script>${bJS}</script></body></html>`;
   fs.writeFileSync(path.join(__dirname, 'banners.html'), bHtml);
