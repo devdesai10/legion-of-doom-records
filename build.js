@@ -740,6 +740,7 @@ th.sortable[aria-sort="ascending"],th.sortable[aria-sort="descending"]{color:var
 .sidebar-item:hover{background:var(--fill-2)}
 .sidebar-item[aria-current="true"]{background:var(--fill);font-weight:600}
 .side-foot{margin-top:auto;font-size:.6875rem;color:var(--label-2);padding:10px}
+.side-updated{display:block;margin-top:4px;color:var(--label-2);opacity:.8;font-variant-numeric:tabular-nums}
 footer{color:var(--label-2);font-size:.75rem;padding:40px 0 0;line-height:1.5}
 footer a{color:var(--accent-text)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -820,7 +821,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
   <div class="side-brand"><img src="${TROPHY}" alt=""><div><b>${esc(leagueName)}</b><span>Record Book</span></div></div>
   ${NAV.map(([id, l, ic], i) => `<a class="sidebar-item" href="#${id}" data-nav="${id}" aria-current="${i === 0}">${icon(ic)}${l}</a>`).join('')}
   <a class="sidebar-item" href="banners.html">${icon('flag')}Banners</a>
-  <div class="side-foot">Updated weekly after Monday night</div>
+  <div class="side-foot">Updated weekly after Monday night<span class="side-updated">Last updated ${new Date().toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</span></div>
 </nav>
 <header class="mbanner glass">
   <img src="${TROPHY}" alt="">
